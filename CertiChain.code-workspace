@@ -1,0 +1,1 @@
+{ "folders": [ { "path": "." } ], "settings": { "files.exclude": { "**/.venv": true, "**/node_modules": true } } }

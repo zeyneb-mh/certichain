@@ -1,0 +1,40 @@
+# Secrets — ne jamais publier
+.env
+**/.env
+!**/.env.example
+
+# Données locales du backend
+*.db
+*.bak
+mock_chain.json
+deployment.json
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Blockchain (Hardhat)
+node_modules/
+contracts/artifacts/
+contracts/cache/
+
+# Flutter / mobile (fichiers générés)
+mobile/build
+mobile/build/
+mobile/build.nosync/
+mobile/.dart_tool/
+mobile/.flutter-plugins*
+mobile/ios/Pods/
+mobile/ios/Flutter/ephemeral/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# Journaux de diagnostic
+demo/*.log
+demo/ios-errors.txt
+
+# macOS
+.DS_Store
+build 2/
+**/build 2/
+backend/chain.log
+mobile/ios/.symlinks/
