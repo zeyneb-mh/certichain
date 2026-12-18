@@ -52,6 +52,19 @@ const roleSpaces = <RoleSpace>[
   ),
 ];
 
+/// Pendant la transition carte -> en-tête, on anime seulement le fond coloré :
+/// le texte et les icônes ne tiennent pas dans les tailles intermédiaires
+/// (sinon Flutter affiche une bande « overflow » jaune et noire).
+Widget _roleFlight(RoleSpace s) => Material(
+      color: Colors.transparent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: s.colors),
+        ),
+      ),
+    );
+
 // ---------------------------------------------------------------------------
 // Page 1 : choix de l'espace
 // ---------------------------------------------------------------------------
@@ -154,8 +167,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(Icons.link, color: Colors.white54, size: 16),
                         SizedBox(width: 6),
-                        Text('Sécurisé par la blockchain Polygon',
-                            style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        Flexible(
+                          child: Text('Sécurisé par la blockchain Polygon',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        ),
                       ]),
                     ),
                   ]),
@@ -220,6 +236,7 @@ class _RoleCardState extends State<_RoleCard> {
         duration: const Duration(milliseconds: 120),
         child: Hero(
           tag: 'role-${s.role}',
+          flightShuttleBuilder: (_, __, ___, ____, _____) => _roleFlight(s),
           child: Material(
             color: Colors.transparent,
             child: Container(
@@ -397,6 +414,7 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
       body: ListView(padding: EdgeInsets.zero, children: [
         Hero(
           tag: 'role-${s.role}',
+          flightShuttleBuilder: (_, __, ___, ____, _____) => _roleFlight(s),
           child: Material(
             color: Colors.transparent,
             child: Container(
