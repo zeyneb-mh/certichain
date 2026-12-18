@@ -1,0 +1,1 @@
+Le recruteur peut aussi importer un PDF. Voici la copie falsifiée : la mention a été changée de bien en très bien. CertiChain compare chaque champ à la blockchain et affiche : falsifié. Avec le vrai PDF, le verdict est : authentique.
