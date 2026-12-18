@@ -44,7 +44,7 @@ class _VerifyResultScreenState extends State<VerifyResultScreen> {
                   if (date != null)
                     ListTile(
                       leading: const Icon(Icons.event),
-                      title: const Text('Inscrit sur la blockchain le'),
+                      title: const Text('Certifié le'),
                       subtitle: Text('${date.day}/${date.month}/${date.year}'),
                     ),
                 ]),

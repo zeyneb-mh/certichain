@@ -158,7 +158,7 @@ class _DiplomaCard extends StatelessWidget {
             const Spacer(),
             Icon(revoked ? Icons.block : Icons.link, color: Colors.white, size: 16),
             const SizedBox(width: 4),
-            Text(revoked ? 'Révoqué' : 'Ancré sur la blockchain',
+            Text(revoked ? 'Révoqué' : 'Certificat vérifié',
                 style: const TextStyle(color: Colors.white, fontSize: 12)),
           ]),
         ]),

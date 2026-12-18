@@ -27,7 +27,7 @@ class VerdictStyle {
     switch (verdict) {
       case 'authentic':
         return const VerdictStyle(Color(0xFF1B873F), Icons.verified, 'Authentique',
-            'Ce diplôme est inscrit sur la blockchain et n\'a pas été modifié.');
+            'Ce diplôme est enregistré dans le registre sécurisé et n\'a pas été modifié.');
       case 'revoked':
         return const VerdictStyle(Color(0xFFD97706), Icons.block, 'Révoqué',
             'L\'université a annulé ce diplôme.');
@@ -42,7 +42,7 @@ class VerdictStyle {
             'Le contenu ne correspond pas au diplôme enregistré.');
       default:
         return const VerdictStyle(Color(0xFFDC2626), Icons.help_outline, 'Inconnu',
-            'Aucun diplôme correspondant sur la blockchain.');
+            'Aucun diplôme correspondant dans le registre sécurisé.');
     }
   }
 }

@@ -107,7 +107,7 @@ class _ShareScreenState extends State<ShareScreen> {
 
   Widget _form() {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Choisis ce que le recruteur verra. Les champs cachés restent prouvés par la blockchain, '
+      const Text('Choisis ce que le recruteur verra. Les champs cachés restent prouvés par le registre sécurisé, '
           'mais leur contenu n\'est pas révélé.'),
       const SizedBox(height: 8),
       Card(
