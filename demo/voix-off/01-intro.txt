@@ -1,0 +1,1 @@
+CertiChain rend les diplômes infalsifiables. Chaque diplôme est inscrit sur la blockchain Polygon et se vérifie en une seconde. L'application réunit quatre espaces : le ministère, l'institut, l'étudiant et l'entreprise.

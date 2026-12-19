@@ -1,0 +1,1 @@
+Pour postuler, Zeyneb partage son diplôme par QR code. Elle cache sa date de naissance, choisit une validité de vingt-quatre heures, et obtient son QR code. Pour la démonstration, elle crée aussi une copie falsifiée de son diplôme.

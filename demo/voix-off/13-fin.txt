@@ -1,0 +1,1 @@
+CertiChain a été réalisé avec Flutter, FastAPI, Solidity et Llama, et validé par dix-sept tests automatiques. Merci de votre attention.
