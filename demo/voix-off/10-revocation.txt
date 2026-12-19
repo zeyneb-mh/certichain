@@ -1,0 +1,1 @@
+Si un diplôme contient une erreur, l'école peut le révoquer. L'ENSI révoque le diplôme de Zeyneb, avec le motif : erreur de saisie de la mention. La révocation est inscrite sur la blockchain. Quand TechCorp importe à nouveau le PDF, le verdict est : révoqué.

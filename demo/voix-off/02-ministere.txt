@@ -1,0 +1,1 @@
+Dans l'espace du ministère, on voit les universités accréditées et leur adresse blockchain. Ajoutons SUP'COM. L'application lui crée un portefeuille, l'accrédite sur Polygon et lui envoie de quoi payer ses frais. SUP'COM peut maintenant délivrer des diplômes.
