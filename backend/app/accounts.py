@@ -1,0 +1,74 @@
+"""Création des comptes : universités (avec portefeuille blockchain), entreprises, étudiants."""
+from __future__ import annotations
+
+import re
+
+from fastapi import HTTPException
+from sqlmodel import Session, select
+
+from . import config, wallets
+from .auth import hash_password
+from .chain import get_chain
+from .models import User
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _check_email(session: Session, email: str) -> str:
+    email = email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(400, "Adresse e-mail invalide")
+    if session.exec(select(User).where(User.email == email)).first():
+        raise HTTPException(409, "Un compte existe déjà avec cet e-mail")
+    return email
+
+
+def issuer_key(uni: User) -> str | None:
+    """Clé privée déchiffrée de l'université (None = clé par défaut du .env, ou mode simulé)."""
+    return wallets.decrypt_key(uni.chain_key)
+
+
+def create_university(session: Session, name: str, email: str, password: str | None = None,
+                      wait: bool = True) -> tuple[User, dict]:
+    """Crée le compte, génère le portefeuille, l'accrédite sur le smart contract et lui envoie de quoi payer ses frais."""
+    email = _check_email(session, email)
+    chain = get_chain()
+    address, key = wallets.new_wallet()
+    txs = {"accreditation": chain.add_issuer(address, name, wait=wait)}
+    if chain.mode != "mock" and config.UNIVERSITY_FUNDING > 0:
+        try:
+            txs["funding"] = chain.fund(address, config.UNIVERSITY_FUNDING, wait=wait)
+        except Exception as e:  # solde du ministère insuffisant, réseau…
+            txs["funding_error"] = f"Financement impossible ({e.__class__.__name__}) : envoyez des POL de test à {address}"
+    uni = User(
+        email=email,
+        full_name=f"Service de scolarité – {name}",
+        role="university",
+        organization=name,
+        chain_address=address,
+        chain_key=wallets.encrypt_key(key),
+        password_hash=hash_password(password or config.DEFAULT_NEW_PASSWORD),
+    )
+    session.add(uni)
+    session.commit()
+    session.refresh(uni)
+    return uni, txs
+
+
+def create_user(session: Session, role: str, email: str, full_name: str, organization: str = "",
+                password: str | None = None, visible: bool = False) -> User:
+    email = _check_email(session, email)
+    if not full_name.strip():
+        raise HTTPException(400, "Le nom est obligatoire")
+    user = User(
+        email=email,
+        full_name=full_name.strip(),
+        role=role,
+        organization=organization.strip(),
+        visible_to_recruiters=visible,
+        password_hash=hash_password(password or config.DEFAULT_NEW_PASSWORD),
+    )
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
