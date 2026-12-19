@@ -1,0 +1,102 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1 · Vérifier l'installation",
+      "type": "shell",
+      "command": "bash scripts/check-setup.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "1b · Installer Flutter et CocoaPods",
+      "type": "shell",
+      "command": "bash scripts/install-mobile-tools.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "2 · Lancer le backend",
+      "type": "shell",
+      "command": "bash scripts/start-backend.sh",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "3 · Tests du backend",
+      "type": "shell",
+      "command": "bash scripts/test-backend.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "4 · Préparer l'app mobile (une fois)",
+      "type": "shell",
+      "command": "export PATH=\"$HOME/development/flutter/bin:$PATH\" && cd mobile && ./setup.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "4b · Configurer Xcode (une fois)",
+      "type": "shell",
+      "command": "bash scripts/setup-xcode.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "5 · Lancer l'app mobile",
+      "type": "shell",
+      "command": "export PATH=\"$HOME/development/flutter/bin:$PATH\" && cd mobile && flutter run",
+      "problemMatcher": []
+    },
+    {
+      "label": "5d · Vérifier le code de l'app (erreurs Dart)",
+      "type": "shell",
+      "command": "bash scripts/analyze-app.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "5b · Diagnostic iOS (si la tâche 5 échoue)",
+      "type": "shell",
+      "command": "bash scripts/diagnose-ios.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "5c · Réparer la compilation iPhone (Flutter via git)",
+      "type": "shell",
+      "command": "bash scripts/fix-ios-flutter.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "6 · Créer les PDF de test (vrai + falsifié)",
+      "type": "shell",
+      "command": "bash scripts/make-demo-pdfs.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "7 · Activer Llama (IA locale)",
+      "type": "shell",
+      "command": "bash scripts/enable-llama.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "8a · Créer le portefeuille de test (Amoy)",
+      "type": "shell",
+      "command": "bash scripts/create-test-wallet.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "8 · Déployer sur Polygon Amoy",
+      "type": "shell",
+      "command": "bash scripts/deploy-amoy.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "9 · Préparer les envois GitHub (Bureau)",
+      "type": "shell",
+      "command": "bash scripts/prepare-github.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "10 · Générer la voix off de la vidéo",
+      "type": "shell",
+      "command": "bash scripts/make-voiceover.sh",
+      "problemMatcher": []
+    }
+  ]
+}
