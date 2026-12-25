@@ -1,17 +1,15 @@
-# certichain
+# CertiChain — application mobile
 
-A new Flutter project.
+Application **Flutter** (iPhone et Android) du projet CertiChain : vérification des diplômes par la
+blockchain Polygon et l'IA. Elle réunit quatre espaces : Ministère, Institut, Étudiant et Entreprise.
 
-## Getting Started
+- Documentation de l'app : [docs/mobile.md](../docs/mobile.md)
+- Présentation et installation du projet complet : [README principal](../README.md)
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run          # lancer sur l'iPhone ou l'émulateur branché
+flutter test         # tests de l'accueil et de la connexion
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+L'app a besoin du serveur (dossier `backend/`) lancé sur le même réseau Wi-Fi.

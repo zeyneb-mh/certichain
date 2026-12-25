@@ -97,6 +97,18 @@
       "type": "shell",
       "command": "bash scripts/make-voiceover.sh",
       "problemMatcher": []
+    },
+    {
+      "label": "11 · Installer l'app sur l'iPhone (marche ensuite sans câble)",
+      "type": "shell",
+      "command": "export PATH=\"$HOME/development/flutter/bin:$PATH\" && cd mobile && flutter run --release",
+      "problemMatcher": []
+    },
+    {
+      "label": "12 · Construire l'APK Android",
+      "type": "shell",
+      "command": "bash scripts/build-apk.sh",
+      "problemMatcher": []
     }
   ]
 }

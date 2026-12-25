@@ -46,8 +46,12 @@ viennent de l'API du serveur ; l'app ne parle jamais directement à la blockchai
 Le serveur doit tourner (tâche VS Code « 2 · Lancer le backend »), sur le même Wi-Fi que l'iPhone.
 
 - Première fois : tâches « 4 · Préparer l'app mobile » et « 4b · Configurer Xcode ».
-- Ensuite : tâche « 5 · Lancer l'app mobile », ou bien ouvrir `mobile/ios/Runner.xcworkspace`
-  dans Xcode et cliquer sur ▶.
+- Avec le câble branché (développement) : tâche « 5 · Lancer l'app mobile ».
+- Version qui s'ouvre ensuite sans câble : tâche « 11 · Installer l'app sur l'iPhone ».
+- Android : tâche « 12 · Construire l'APK Android » (fichier `CertiChain.apk` sur le Bureau).
+
+Éviter de compiler avec ▶ dans Xcode : Flutter doit d'abord préparer ses fichiers, sinon Xcode
+affiche « Flutter/Flutter.h file not found ».
 
 ## Tests
 
