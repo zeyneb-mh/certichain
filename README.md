@@ -16,7 +16,9 @@ Sujet 2 : *CertiChain, vérification intelligente des diplômes et certificats*.
 - Salma Rezgui
 - Tasnim Bouzamoucha
 
-**Vidéo de démonstration :** _lien à ajouter_
+**Vidéos de démonstration :**
+- [Démo de l'application sur iPhone](https://drive.google.com/file/d/17vwo9c-gZG6OUfLftaegvLgwhhnau0t0/view?usp=sharing)
+- [Transactions du contrat sur Polygonscan](https://drive.google.com/file/d/1eyLOZuRS80dZLOftonbPIbI3-2-VEgRU/view?usp=sharing)
 
 ---
 
