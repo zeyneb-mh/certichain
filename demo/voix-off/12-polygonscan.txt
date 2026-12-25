@@ -1,1 +1,0 @@
-Seule l'empreinte du diplôme est publiée sur Polygon, jamais ses données personnelles. N'importe qui peut vérifier la transaction, sans dépendre de notre serveur.

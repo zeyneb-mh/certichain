@@ -87,25 +87,13 @@
       "problemMatcher": []
     },
     {
-      "label": "9 · Préparer les envois GitHub (Bureau)",
-      "type": "shell",
-      "command": "bash scripts/prepare-github.sh",
-      "problemMatcher": []
-    },
-    {
-      "label": "10 · Générer la voix off de la vidéo",
-      "type": "shell",
-      "command": "bash scripts/make-voiceover.sh",
-      "problemMatcher": []
-    },
-    {
-      "label": "11 · Installer l'app sur l'iPhone (marche ensuite sans câble)",
+      "label": "9 · Installer l'app sur l'iPhone (marche ensuite sans câble)",
       "type": "shell",
       "command": "export PATH=\"$HOME/development/flutter/bin:$PATH\" && cd mobile && flutter run --release",
       "problemMatcher": []
     },
     {
-      "label": "12 · Construire l'APK Android",
+      "label": "10 · Construire l'APK Android",
       "type": "shell",
       "command": "bash scripts/build-apk.sh",
       "problemMatcher": []

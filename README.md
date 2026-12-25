@@ -171,12 +171,12 @@ Testé sur **Mac (puce Apple)** avec un **iPhone** ; l'app fonctionne aussi sur 
 | `7 · Activer Llama (IA locale)` | Installe Ollama et télécharge les modèles |
 
 3. **Installer l'app sur l'iPhone :** branche l'iPhone au Mac avec le câble et active le Mode développeur
-   (Réglages → Confidentialité et sécurité). Lance la tâche **`11 · Installer l'app sur l'iPhone`** : elle installe
+   (Réglages → Confidentialité et sécurité). Lance la tâche **`9 · Installer l'app sur l'iPhone`** : elle installe
    une version qui s'ouvre ensuite **sans câble**. Quand l'app s'ouvre, tape `q` dans le terminal et débranche.
    Sur l'iPhone, fais confiance au certificat (Réglages → Général → VPN et gestion de l'appareil) et autorise
    « Réseau local » pour CertiChain (Réglages → Confidentialité et sécurité → Réseau local).
    Pour développer avec le câble branché, utilise plutôt la tâche `5 · Lancer l'app mobile`.
-4. **Android :** la tâche **`12 · Construire l'APK Android`** produit `CertiChain.apk` sur le Bureau, à installer
+4. **Android :** la tâche **`10 · Construire l'APK Android`** produit `CertiChain.apk` sur le Bureau, à installer
    sur un téléphone Android (le SDK Android doit être installé avec Android Studio).
 
 <details>
@@ -204,7 +204,7 @@ flutter run
 Une fois l'app installée, **à chaque fois** :
 
 1. Dans VS Code, lance la tâche **`2 · Lancer le backend`** et attends `Application startup complete`.
-2. Mets l'iPhone sur le **même Wi-Fi** que le Mac et ouvre l'app **CertiChain** (installée par la tâche 11, sans câble).
+2. Mets l'iPhone sur le **même Wi-Fi** que le Mac et ouvre l'app **CertiChain** (installée par la tâche 9, sans câble).
 3. Si l'app affiche « Serveur injoignable », touche l'icône serveur et mets `http://<IP-du-Mac>:8000`.
 
 L'API est aussi consultable dans le navigateur : http://localhost:8000/docs
@@ -212,7 +212,7 @@ L'API est aussi consultable dans le navigateur : http://localhost:8000/docs
 Pour arrêter : **Ctrl+C** dans le terminal de VS Code.
 
 > Avec un compte Apple gratuit, l'app expire au bout de **7 jours**. Il suffit de rebrancher l'iPhone et de
-> relancer la tâche 11.
+> relancer la tâche 9.
 
 ---
 
@@ -305,9 +305,9 @@ université non accréditée.
 | Problème | Solution |
 | --- | --- |
 | « Serveur injoignable » dans l'app | Même Wi-Fi pour le Mac et l'iPhone ; vérifie l'IP (tâche 1) et règle-la dans l'app |
-| L'app ne s'ouvre plus sur l'iPhone | Expiration après 7 jours (compte Apple gratuit) : rebranche l'iPhone et relance la tâche 11 |
-| « Lost connection to device » | L'app lancée par la tâche 5 a besoin du câble ; pour filmer ou tester sans câble, utilise la tâche 11 |
-| Xcode : « Flutter/Flutter.h file not found » | Ne pas compiler avec ▶ dans Xcode : ferme Xcode et lance la tâche 5 ou 11 (Flutter prépare les fichiers) |
+| L'app ne s'ouvre plus sur l'iPhone | Expiration après 7 jours (compte Apple gratuit) : rebranche l'iPhone et relance la tâche 9 |
+| « Lost connection to device » | L'app lancée par la tâche 5 a besoin du câble ; pour filmer ou tester sans câble, utilise la tâche 9 |
+| Xcode : « Flutter/Flutter.h file not found » | Ne pas compiler avec ▶ dans Xcode : ferme Xcode et lance la tâche 5 ou 9 (Flutter prépare les fichiers) |
 | Erreur de compilation de l'app | Tâche `5d · Vérifier le code de l'app`, puis `5b · Diagnostic iOS` |
 | Une émission prend quelques secondes | Normal sur Polygon : 5 à 10 secondes par transaction |
 

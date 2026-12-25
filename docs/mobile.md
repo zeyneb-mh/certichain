@@ -47,8 +47,8 @@ Le serveur doit tourner (tâche VS Code « 2 · Lancer le backend »), sur le m�
 
 - Première fois : tâches « 4 · Préparer l'app mobile » et « 4b · Configurer Xcode ».
 - Avec le câble branché (développement) : tâche « 5 · Lancer l'app mobile ».
-- Version qui s'ouvre ensuite sans câble : tâche « 11 · Installer l'app sur l'iPhone ».
-- Android : tâche « 12 · Construire l'APK Android » (fichier `CertiChain.apk` sur le Bureau).
+- Version qui s'ouvre ensuite sans câble : tâche « 9 · Installer l'app sur l'iPhone ».
+- Android : tâche « 10 · Construire l'APK Android » (fichier `CertiChain.apk` sur le Bureau).
 
 Éviter de compiler avec ▶ dans Xcode : Flutter doit d'abord préparer ses fichiers, sinon Xcode
 affiche « Flutter/Flutter.h file not found ».
