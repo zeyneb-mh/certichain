@@ -36,8 +36,8 @@ viennent de l'API du serveur ; l'app ne parle jamais directement à la blockchai
 - **Vérification** : `mobile_scanner` lit les QR codes, `file_picker` importe un PDF ; le verdict
   est affiché par un bandeau animé, avec une vibration différente selon le résultat.
 - **Partage** : `qr_flutter` génère le QR code ; `share_plus` et `path_provider` partagent le PDF.
-- **Textes** : côté étudiant, le statut est « Certificat vérifié » ; côté entreprise, le verdict
-  rappelle qu'il repose sur la blockchain Polygon.
+- **Textes** : l'app parle de « registre sécurisé » plutôt que de blockchain, pour rester claire
+  pour tous les utilisateurs ; côté étudiant, le statut est « Certificat vérifié ».
 - **Serveur** : l'adresse se règle depuis l'accueil (icône en haut à droite), utile quand l'IP
   du Mac change.
 

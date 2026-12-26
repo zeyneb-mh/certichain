@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Icon(Icons.link, color: Colors.white54, size: 16),
                         SizedBox(width: 6),
                         Flexible(
-                          child: Text('Sécurisé par la blockchain Polygon',
+                          child: Text('Diplômes sécurisés et infalsifiables',
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.white54, fontSize: 12)),
                         ),

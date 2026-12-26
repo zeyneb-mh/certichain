@@ -459,7 +459,7 @@ def verify_printed_qr(d: Diploma, viewer: User | None, session: Session) -> dict
     shown = [k for k in PRINTED_FIELDS if k in d.fields]
     message = None
     if chain["verdict"] == "authentic":
-        message = ("Ce diplôme existe bien sur la blockchain. Comparez le document présenté avec les informations "
+        message = ("Ce diplôme existe bien dans le registre sécurisé. Comparez le document présenté avec les informations "
                    "certifiées ci-dessous : la moindre différence (mention, moyenne…) signifie qu'il a été falsifié. "
                    "Pour un contrôle automatique, importez le PDF.")
     return {

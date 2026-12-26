@@ -77,7 +77,7 @@ class _AdminScreenState extends State<AdminScreen> {
         content: Row(children: [
           CircularProgressIndicator(),
           SizedBox(width: 16),
-          Expanded(child: Text('Création du portefeuille et accréditation sur la blockchain…')),
+          Expanded(child: Text('Création du portefeuille et accréditation dans le registre sécurisé…')),
         ]),
       ),
     );
@@ -93,7 +93,7 @@ class _AdminScreenState extends State<AdminScreen> {
           icon: const Icon(Icons.verified, color: Colors.green, size: 40),
           title: Text('${r['name']} est accréditée'),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Adresse blockchain (générée automatiquement) :'),
+            const Text('Adresse du portefeuille (générée automatiquement) :'),
             Row(children: [
               Expanded(
                 child: SelectableText(r['address'] ?? '',
@@ -202,7 +202,7 @@ class _AdminScreenState extends State<AdminScreen> {
       future: _unis,
       onRetry: () => setState(_load),
       builder: (list) => ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Seules les universités accréditées peuvent inscrire des diplômes sur la blockchain. '
+        const Text('Seules les universités accréditées peuvent inscrire des diplômes dans le registre sécurisé. '
             'Chaque université a son propre portefeuille, créé automatiquement.'),
         const SizedBox(height: 12),
         for (final raw in list)

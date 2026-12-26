@@ -16,6 +16,8 @@ Sujet 2 : *CertiChain, vérification intelligente des diplômes et certificats*.
 - Salma Rezgui
 - Tasnim Bouzamoucha
 
+**Version en ligne :** le serveur tourne sur https://certichain-api-m8zu.onrender.com (l'app s'y connecte par défaut ; la première requête peut prendre une minute si le serveur était en veille).
+
 **Vidéos de démonstration :**
 - [Démo de l'application sur iPhone](https://drive.google.com/file/d/17vwo9c-gZG6OUfLftaegvLgwhhnau0t0/view?usp=sharing)
 - [Transactions du contrat sur Polygonscan](https://drive.google.com/file/d/1eyLOZuRS80dZLOftonbPIbI3-2-VEgRU/view?usp=sharing)

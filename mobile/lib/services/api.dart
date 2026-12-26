@@ -22,14 +22,12 @@ class Api {
   Map<String, dynamic>? user;
   late String baseUrl;
 
-  /// Adresse par défaut : l'émulateur Android voit le Mac en 10.0.2.2,
-  /// le simulateur iOS en localhost. Sur un vrai iPhone, mettre l'IP du Mac (ex. http://192.168.1.20:8000).
-  static String get defaultBaseUrl =>
-      Platform.isAndroid ? 'http://10.0.2.2:8000' : 'http://localhost:8000';
+  /// Serveur en ligne (Render) par défaut ; modifiable dans l'app (« Adresse du serveur »).
+  static const String defaultBaseUrl = 'https://certichain-api-m8zu.onrender.com';
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
-    baseUrl = prefs.getString('baseUrl') ?? defaultBaseUrl;
+    baseUrl = prefs.getString('serverUrl') ?? defaultBaseUrl;
     _token = await _secure.read(key: 'token');
     if (_token != null) {
       try {
@@ -43,7 +41,7 @@ class Api {
   Future<void> setBaseUrl(String url) async {
     baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('baseUrl', baseUrl);
+    await prefs.setString('serverUrl', baseUrl);
   }
 
   Map<String, String> get _headers => {

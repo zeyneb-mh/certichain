@@ -87,12 +87,12 @@ class _DiplomaDetailScreenState extends State<DiplomaDetailScreen> {
               child: Column(children: [
                 ListTile(
                   leading: const Icon(Icons.fingerprint),
-                  title: const Text('Empreinte sur la blockchain'),
+                  title: const Text('Empreinte dans le registre sécurisé'),
                   subtitle: SelectableText(d['root'] ?? '', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
                 ),
                 ListTile(
                   leading: const Icon(Icons.receipt_long),
-                  title: Text('Transaction (${d['chain_mode']})'),
+                  title: const Text('Preuve d\'inscription'),
                   subtitle: SelectableText(d['tx_hash'] ?? '', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
                   trailing: d['tx_url'] != null ? const Icon(Icons.open_in_new) : null,
                   onTap: d['tx_url'] != null ? () => launchUrl(Uri.parse(d['tx_url'])) : null,

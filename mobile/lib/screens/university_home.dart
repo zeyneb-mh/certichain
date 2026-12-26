@@ -36,7 +36,7 @@ class _UniversityHomeState extends State<UniversityHome> {
           const SizedBox(height: 12),
           TextField(controller: ctrl, decoration: const InputDecoration(labelText: 'Motif (obligatoire)')),
           const SizedBox(height: 8),
-          const Text('La révocation est inscrite sur la blockchain et ne peut pas être annulée.',
+          const Text('La révocation est inscrite dans le registre sécurisé et ne peut pas être annulée.',
               style: TextStyle(fontSize: 12)),
         ]),
         actions: [
@@ -197,7 +197,7 @@ class _IssueDiplomaScreenState extends State<IssueDiplomaScreen> {
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Diplôme émis et ancré sur la blockchain')));
+          .showSnackBar(const SnackBar(content: Text('Diplôme émis et inscrit dans le registre sécurisé')));
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) showError(context, e);
@@ -294,7 +294,7 @@ class _IssueDiplomaScreenState extends State<IssueDiplomaScreen> {
             icon: _loading
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.link),
-            label: const Text('Émettre et inscrire sur la blockchain'),
+            label: const Text('Émettre et inscrire dans le registre'),
             onPressed: _loading ? null : _submit,
           ),
         ]),
