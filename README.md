@@ -4,7 +4,7 @@
 
 CertiChain est une application mobile qui rend les diplômes **infalsifiables** et **vérifiables en quelques secondes**.
 L'université émet un diplôme numérique et inscrit son empreinte sur la blockchain **Polygon**. L'étudiant le
-partage par **QR code**, et l'entreprise le vérifie instantanément. Une **IA locale (Llama 3.2)** résume les
+partage par **QR code**, et l'entreprise le vérifie instantanément. Une **IA (Llama)** résume les
 compétences certifiées et permet de chercher des candidats en langage naturel.
 
 Projet du module **Développement mobile 2026/2027**, ENSI, II3 Génie logiciel, encadré par **Mme Amina Jarraya**.
@@ -16,7 +16,9 @@ Sujet 2 : *CertiChain, vérification intelligente des diplômes et certificats*.
 - Salma Rezgui
 - Tasnim Bouzamoucha
 
-**Version en ligne :** le serveur tourne sur https://certichain-api-m8zu.onrender.com (l'app s'y connecte par défaut ; la première requête peut prendre une minute si le serveur était en veille).
+**Version en ligne :** le serveur tourne sur https://certichain-api-m8zu.onrender.com et l'app s'y connecte
+par défaut : il suffit d'installer l'app (iPhone ou APK Android) et de se connecter avec un
+[compte de démonstration](#comptes-de-démonstration). Détails dans [Version en ligne](#version-en-ligne).
 
 **Vidéos de démonstration :**
 - [Démo de l'application sur iPhone](https://drive.google.com/file/d/17vwo9c-gZG6OUfLftaegvLgwhhnau0t0/view?usp=sharing)
@@ -32,11 +34,12 @@ Sujet 2 : *CertiChain, vérification intelligente des diplômes et certificats*.
 4. [Structure du dépôt](#structure-du-dépôt)
 5. [Installation (une seule fois)](#installation-une-seule-fois)
 6. [Lancer le projet](#lancer-le-projet)
-7. [Comptes de démonstration](#comptes-de-démonstration)
-8. [Blockchain Polygon Amoy](#blockchain-polygon-amoy)
-9. [Intelligence artificielle](#intelligence-artificielle)
-10. [Tests](#tests)
-11. [Dépannage](#dépannage)
+7. [Version en ligne](#version-en-ligne)
+8. [Comptes de démonstration](#comptes-de-démonstration)
+9. [Blockchain Polygon Amoy](#blockchain-polygon-amoy)
+10. [Intelligence artificielle](#intelligence-artificielle)
+11. [Tests](#tests)
+12. [Dépannage](#dépannage)
 
 ---
 
@@ -203,18 +206,41 @@ flutter run
 
 ## Lancer le projet
 
-Une fois l'app installée, **à chaque fois** :
+**Avec le serveur en ligne (par défaut)** : rien à lancer. Ouvre l'app **CertiChain** sur le téléphone, avec
+Internet (Wi-Fi ou 4G), et connecte-toi.
+
+**Avec le serveur sur le Mac (développement)** :
 
 1. Dans VS Code, lance la tâche **`2 · Lancer le backend`** et attends `Application startup complete`.
-2. Mets l'iPhone sur le **même Wi-Fi** que le Mac et ouvre l'app **CertiChain** (installée par la tâche 9, sans câble).
-3. Si l'app affiche « Serveur injoignable », touche l'icône serveur et mets `http://<IP-du-Mac>:8000`.
+2. Mets le téléphone sur le **même Wi-Fi** que le Mac.
+3. Dans l'app, touche l'icône serveur (en haut à droite de l'accueil) et mets `http://<IP-du-Mac>:8000`
+   (l'IP s'affiche avec la tâche 1).
 
-L'API est aussi consultable dans le navigateur : http://localhost:8000/docs
-
-Pour arrêter : **Ctrl+C** dans le terminal de VS Code.
+L'API locale est consultable dans le navigateur : http://localhost:8000/docs. Pour arrêter : **Ctrl+C** dans le
+terminal de VS Code.
 
 > Avec un compte Apple gratuit, l'app expire au bout de **7 jours**. Il suffit de rebrancher l'iPhone et de
 > relancer la tâche 9.
+
+---
+
+## Version en ligne
+
+Le backend est déployé sur **Render** (offre gratuite), depuis la branche
+[`deploy-render`](https://github.com/zeyneb-mh/certichain/tree/deploy-render) du dépôt.
+
+| Élément | En ligne |
+| --- | --- |
+| Serveur | https://certichain-api-m8zu.onrender.com (état : `/health`) |
+| Base de données | PostgreSQL Render (les données de démo y ont été copiées depuis SQLite) |
+| Blockchain | Le même contrat sur Polygon Amoy |
+| IA | Groq (modèle Llama 3.3 70B) ; vecteurs de recherche calculés sur le serveur |
+| Disponibilité | UptimeRobot appelle `/health` toutes les 5 minutes pour éviter la mise en veille |
+
+- La configuration complète est dans `render.yaml` (branche `deploy-render`). Les clés privées et la clé
+  Groq sont saisies dans le tableau de bord Render, jamais dans le dépôt.
+- Limites de l'offre gratuite : une première requête peut prendre environ une minute si le serveur était en
+  veille, et la base PostgreSQL gratuite expire au bout de 30 jours.
 
 ---
 
@@ -275,7 +301,8 @@ serveurs publics Amoy si l'un d'eux refuse une requête.
 
 ## Intelligence artificielle
 
-L'IA tourne **en local** avec Ollama : aucune donnée de diplôme ne quitte le Mac.
+Sur le Mac, l'IA tourne **en local** avec Ollama : aucune donnée de diplôme ne quitte l'ordinateur. Sur le serveur
+en ligne, elle utilise **Groq** (Llama 3.3 70B), avec les mêmes règles ci-dessous.
 
 - **Compétences** : Llama 3.2 lit les modules et le projet de fin d'études et en déduit les compétences.
 - **Anti-hallucination** : toute compétence absente du texte certifié est retirée et signalée « non vérifiée ».
@@ -306,7 +333,7 @@ université non accréditée.
 
 | Problème | Solution |
 | --- | --- |
-| « Serveur injoignable » dans l'app | Même Wi-Fi pour le Mac et l'iPhone ; vérifie l'IP (tâche 1) et règle-la dans l'app |
+| « Serveur injoignable » dans l'app | Serveur en ligne : vérifie Internet et réessaie après une minute (réveil du serveur). Serveur sur le Mac : même Wi-Fi que le téléphone, et adresse `http://<IP-du-Mac>:8000` dans l'app |
 | L'app ne s'ouvre plus sur l'iPhone | Expiration après 7 jours (compte Apple gratuit) : rebranche l'iPhone et relance la tâche 9 |
 | « Lost connection to device » | L'app lancée par la tâche 5 a besoin du câble ; pour filmer ou tester sans câble, utilise la tâche 9 |
 | Xcode : « Flutter/Flutter.h file not found » | Ne pas compiler avec ▶ dans Xcode : ferme Xcode et lance la tâche 5 ou 9 (Flutter prépare les fichiers) |
