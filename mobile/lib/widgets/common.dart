@@ -250,3 +250,13 @@ class LogoutButton extends StatelessWidget {
   Widget build(BuildContext context) =>
       IconButton(icon: const Icon(Icons.logout), tooltip: 'Se déconnecter', onPressed: () => _confirm(context));
 }
+
+final _emailPattern = RegExp(r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$');
+
+/// Message d'erreur pour une adresse e-mail saisie, ou null si elle est correcte.
+String? emailError(String value) {
+  final v = value.trim();
+  if (v.isEmpty) return 'Saisissez une adresse e-mail';
+  if (!_emailPattern.hasMatch(v)) return 'Adresse e-mail non correcte';
+  return null;
+}

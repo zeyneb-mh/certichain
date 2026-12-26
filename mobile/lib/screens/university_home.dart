@@ -62,6 +62,7 @@ class _UniversityHomeState extends State<UniversityHome> {
     final name = TextEditingController();
     final email = TextEditingController();
     bool visible = true;
+    String? emailErr;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -73,7 +74,10 @@ class _UniversityHomeState extends State<UniversityHome> {
               controller: email,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
-              decoration: const InputDecoration(labelText: 'E-mail', hintText: 'prenom@etudiant.tn'),
+              onChanged: (_) {
+                if (emailErr != null) setD(() => emailErr = null);
+              },
+              decoration: InputDecoration(labelText: 'E-mail', hintText: 'prenom@etudiant.tn', errorText: emailErr),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -85,7 +89,17 @@ class _UniversityHomeState extends State<UniversityHome> {
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Créer')),
+            FilledButton(
+              onPressed: () {
+                final err = emailError(email.text);
+                if (err != null) {
+                  setD(() => emailErr = err);
+                  return;
+                }
+                Navigator.pop(ctx, true);
+              },
+              child: const Text('Créer'),
+            ),
           ],
         ),
       ),

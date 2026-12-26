@@ -55,8 +55,8 @@ OTP_TTL_MINUTES = int(_get("OTP_TTL_MINUTES", "10"))
 # rôles qui reçoivent un code à chaque connexion (les autres : seulement pour valider leur e-mail)
 OTP_ROLES = {r.strip() for r in _get("OTP_ROLES", "admin,university").split(",") if r.strip()}
 # adresses où envoyer les codes des comptes de démonstration (leurs e-mails de connexion sont fictifs)
-DEMO_CONTACT_ADMIN = _get("DEMO_CONTACT_ADMIN")
-DEMO_CONTACT_UNIVERSITY = _get("DEMO_CONTACT_UNIVERSITY")
+DEMO_CONTACT_ADMIN = _get("DEMO_CONTACT_ADMIN", "mhedhbizeynebb@gmail.com")
+DEMO_CONTACT_UNIVERSITY = _get("DEMO_CONTACT_UNIVERSITY", "mhedhbizeynebb@gmail.com")
 EXPLORER_TX_URL = _get("EXPLORER_TX_URL", "https://amoy.polygonscan.com/tx/")
 
 # IA : openai | ollama | offline (auto = openai si clé, sinon offline)

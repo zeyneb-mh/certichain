@@ -12,13 +12,39 @@ from .auth import hash_password
 from .chain import get_chain
 from .models import User
 
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_RE = re.compile(r"^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$")
+
+
+def domain_accepts_mail(domain: str) -> bool:
+    """Vrai si le domaine existe et peut recevoir des e-mails (enregistrement MX, sinon A).
+    En cas de panne DNS, on ne bloque pas la création."""
+    try:
+        import dns.exception
+        import dns.resolver
+    except ImportError:
+        return True
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = 4
+    for rtype in ("MX", "A"):
+        try:
+            resolver.resolve(domain, rtype)
+            return True
+        except dns.resolver.NXDOMAIN:
+            return False
+        except dns.resolver.NoAnswer:
+            continue
+        except dns.exception.DNSException:
+            return True
+    return False
 
 
 def _check_email(session: Session, email: str) -> str:
     email = email.strip().lower()
     if not EMAIL_RE.match(email):
-        raise HTTPException(400, "Adresse e-mail invalide")
+        raise HTTPException(400, "Adresse e-mail non correcte")
+    # les identifiants partent par e-mail : on refuse un domaine qui ne peut pas les recevoir
+    if mailer.enabled() and not domain_accepts_mail(email.split("@", 1)[1]):
+        raise HTTPException(400, f"Adresse e-mail non correcte : le domaine « {email.split('@', 1)[1]} » ne reçoit pas d'e-mails")
     if session.exec(select(User).where(User.email == email)).first():
         raise HTTPException(409, "Un compte existe déjà avec cet e-mail")
     return email

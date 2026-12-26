@@ -251,8 +251,10 @@ Le backend est déployé sur **Render** (offre gratuite), depuis la branche
   Groq sont saisies dans le tableau de bord Render, jamais dans le dépôt.
 - E-mails : sans la variable `BREVO_API_KEY` (cas du Mac en local et des tests), aucun e-mail n'est envoyé et
   la connexion se fait sans code ; le mot de passe initial `demo1234` s'affiche alors à la création du compte.
-  Les comptes de démonstration ont des e-mails fictifs : leurs codes partent vers les adresses réelles
-  `DEMO_CONTACT_ADMIN` (Ministère) et `DEMO_CONTACT_UNIVERSITY` (Instituts).
+  Les comptes de démonstration ont des e-mails fictifs : les codes du Ministère et des Instituts partent vers
+  l'adresse réelle définie par `DEMO_CONTACT_ADMIN` et `DEMO_CONTACT_UNIVERSITY`. Les étudiants et entreprises
+  créés dans l'app reçoivent leurs e-mails à l'adresse saisie à la création ; une adresse mal écrite, ou dont
+  le domaine n'existe pas, est refusée (« Adresse e-mail non correcte »).
 - Limites de l'offre gratuite : une première requête peut prendre environ une minute si le serveur était en
   veille, et la base PostgreSQL gratuite expire au bout de 30 jours.
 

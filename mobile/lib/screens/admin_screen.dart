@@ -33,9 +33,10 @@ class _AdminScreenState extends State<AdminScreen> {
   /// Petit formulaire générique : renvoie les valeurs saisies, ou null si annulé.
   Future<Map<String, String>?> _form(String title, List<(String, String, String)> fields, String action) {
     final ctrls = {for (final f in fields) f.$1: TextEditingController()};
+    String? emailErr;
     return showDialog<Map<String, String>>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(
         title: Text(title),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -46,7 +47,12 @@ class _AdminScreenState extends State<AdminScreen> {
                   controller: ctrls[f.$1],
                   keyboardType: f.$1 == 'email' ? TextInputType.emailAddress : TextInputType.text,
                   autocorrect: false,
-                  decoration: InputDecoration(labelText: f.$2, hintText: f.$3),
+                  onChanged: f.$1 == 'email' && emailErr != null ? (_) => setD(() => emailErr = null) : null,
+                  decoration: InputDecoration(
+                    labelText: f.$2,
+                    hintText: f.$3,
+                    errorText: f.$1 == 'email' ? emailErr : null,
+                  ),
                 ),
               ),
             const Text('Les identifiants de connexion seront envoyés à cette adresse e-mail.', style: TextStyle(fontSize: 12)),
@@ -55,11 +61,20 @@ class _AdminScreenState extends State<AdminScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
           FilledButton(
-            onPressed: () => Navigator.pop(ctx, {for (final e in ctrls.entries) e.key: e.value.text.trim()}),
+            onPressed: () {
+              if (ctrls.containsKey('email')) {
+                final err = emailError(ctrls['email']!.text);
+                if (err != null) {
+                  setD(() => emailErr = err);
+                  return;
+                }
+              }
+              Navigator.pop(ctx, {for (final e in ctrls.entries) e.key: e.value.text.trim()});
+            },
             child: Text(action),
           ),
         ],
-      ),
+      )),
     );
   }
 

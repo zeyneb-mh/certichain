@@ -172,6 +172,8 @@ def test_email_otp_flow(client, monkeypatch):
     sent = []
     monkeypatch.setattr(config, "BREVO_API_KEY", "test")
     monkeypatch.setattr(mailer, "send", lambda to, subject, title, body, background=True: sent.append((to, subject, body)) or True)
+    from app import accounts
+    monkeypatch.setattr(accounts, "domain_accepts_mail", lambda d: d != "domaine-inexistant.tn")
 
     # l'admin reçoit un code à chaque connexion
     r = client.post("/auth/login", json={"email": "admin@certichain.tn", "password": "demo1234"})
@@ -191,6 +193,12 @@ def test_email_otp_flow(client, monkeypatch):
     to, subject, body = sent[-1]
     assert to == "rania@exemple.tn" and "identifiants" in subject
     password = body.split("Mot de passe : <b>")[1].split("</b>")[0]
+
+    # adresse mal écrite ou domaine inexistant : refus
+    r = client.post("/university/students", headers=admin, json={"full_name": "Faux Test", "email": "faux@@exemple"})
+    assert r.status_code == 400 and "non correcte" in r.json()["detail"]
+    r = client.post("/university/students", headers=admin, json={"full_name": "Faux Test", "email": "x@domaine-inexistant.tn"})
+    assert r.status_code == 400 and "non correcte" in r.json()["detail"]
 
     # première connexion de l'étudiant : code pour valider l'adresse, puis plus de code
     r = client.post("/auth/login", json={"email": "rania@exemple.tn", "password": password})
