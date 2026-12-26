@@ -42,7 +42,7 @@ class _UniversityHomeState extends State<UniversityHome> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.orange.shade800),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE08A3C)),
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             child: const Text('Révoquer'),
           ),

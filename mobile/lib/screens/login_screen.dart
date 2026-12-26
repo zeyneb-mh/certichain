@@ -27,28 +27,28 @@ const roleSpaces = <RoleSpace>[
     title: 'Ministère',
     subtitle: 'Accrédite les institutions',
     icon: Icons.account_balance,
-    colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
+    colors: [Color(0xFF5468D4), Color(0xFF8A9AF0)],
   ),
   RoleSpace(
     role: 'university',
     title: 'Institut',
     subtitle: 'Émet et révoque les diplômes',
     icon: Icons.school,
-    colors: [Color(0xFF5B21B6), Color(0xFF8B5CF6)],
+    colors: [Color(0xFF8A63D2), Color(0xFFB39AEE)],
   ),
   RoleSpace(
     role: 'student',
     title: 'Étudiant',
     subtitle: 'Consulte et partage ses diplômes',
     icon: Icons.person,
-    colors: [Color(0xFF047857), Color(0xFF10B981)],
+    colors: [Color(0xFF2E9C8A), Color(0xFF72CDB8)],
   ),
   RoleSpace(
     role: 'employer',
     title: 'Entreprise',
     subtitle: 'Vérifie et recrute',
     icon: Icons.business_center,
-    colors: [Color(0xFFB45309), Color(0xFFF59E0B)],
+    colors: [Color(0xFFD9784E), Color(0xFFF0AA7C)],
   ),
 ];
 
@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF0B1E4A), Color(0xFF1E4FA3), Color(0xFF0E7490)],
+            colors: [Color(0xFF262E5E), Color(0xFF4B5AA6), Color(0xFF6BA3C4)],
           ),
         ),
         child: SafeArea(
@@ -193,7 +193,7 @@ class _Header extends StatelessWidget {
       Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 10))],
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10))],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(28),
@@ -247,7 +247,7 @@ class _RoleCardState extends State<_RoleCard> {
                   end: Alignment.bottomRight,
                   colors: s.colors,
                 ),
-                boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 16, offset: Offset(0, 8))],
+                boxShadow: const [BoxShadow(color: Color(0x2E000000), blurRadius: 16, offset: Offset(0, 8))],
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
@@ -409,7 +409,7 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
     final s = widget.space;
     final main = s.colors.first;
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FB),
+      backgroundColor: const Color(0xFFF6F5FC),
       body: ListView(padding: EdgeInsets.zero, children: [
         Hero(
           tag: 'role-${s.role}',
@@ -517,7 +517,7 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
         labelText: label,
         prefixIcon: Icon(icon),
         filled: true,
-        fillColor: const Color(0xFFF4F6FB),
+        fillColor: const Color(0xFFF6F5FC),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),

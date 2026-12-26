@@ -18,17 +18,28 @@ class CertiChainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF1E4FA3));
+    // Palette douce : pervenche (couleur principale), surfaces claires légèrement lavande
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF6C7BD9));
     return MaterialApp(
       title: 'CertiChain',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: scheme,
         useMaterial3: true,
-        cardTheme: const CardThemeData(margin: EdgeInsets.symmetric(vertical: 6)),
+        scaffoldBackgroundColor: const Color(0xFFF6F5FC),
+        cardTheme: CardThemeData(
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          elevation: 0,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFE6E4F4)),
+          ),
+        ),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF6F5FC), surfaceTintColor: Colors.transparent),
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E4FA3), brightness: Brightness.dark),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C7BD9), brightness: Brightness.dark),
         useMaterial3: true,
       ),
       home: const RootScreen(),

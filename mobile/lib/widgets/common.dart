@@ -26,22 +26,22 @@ class VerdictStyle {
   static VerdictStyle of(String verdict) {
     switch (verdict) {
       case 'authentic':
-        return const VerdictStyle(Color(0xFF1B873F), Icons.verified, 'Authentique',
+        return const VerdictStyle(Color(0xFF2E9E6A), Icons.verified, 'Authentique',
             'Ce diplôme est enregistré dans le registre sécurisé et n\'a pas été modifié.');
       case 'revoked':
-        return const VerdictStyle(Color(0xFFD97706), Icons.block, 'Révoqué',
+        return const VerdictStyle(Color(0xFFE08A3C), Icons.block, 'Révoqué',
             'L\'université a annulé ce diplôme.');
       case 'issuer_inactive':
-        return const VerdictStyle(Color(0xFFD97706), Icons.domain_disabled, 'Université non accréditée',
+        return const VerdictStyle(Color(0xFFE08A3C), Icons.domain_disabled, 'Université non accréditée',
             'L\'établissement émetteur a perdu son accréditation.');
       case 'expired':
-        return const VerdictStyle(Color(0xFF6B7280), Icons.timer_off, 'QR code expiré',
+        return const VerdictStyle(Color(0xFF8A94A6), Icons.timer_off, 'QR code expiré',
             'Demandez un nouveau QR code à l\'étudiant.');
       case 'tampered':
-        return const VerdictStyle(Color(0xFFDC2626), Icons.gpp_bad, 'Falsifié',
+        return const VerdictStyle(Color(0xFFE0565B), Icons.gpp_bad, 'Falsifié',
             'Le contenu ne correspond pas au diplôme enregistré.');
       default:
-        return const VerdictStyle(Color(0xFFDC2626), Icons.help_outline, 'Inconnu',
+        return const VerdictStyle(Color(0xFFE0565B), Icons.help_outline, 'Inconnu',
             'Aucun diplôme correspondant dans le registre sécurisé.');
     }
   }

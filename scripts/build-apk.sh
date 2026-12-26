@@ -17,8 +17,7 @@ flutter pub get
 flutter build apk --release
 OUT="$HOME/Desktop/CertiChain.apk"
 cp build/app/outputs/flutter-apk/app-release.apk "$OUT"
-IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "?")
 echo ""
 echo "✅ APK prêt : $OUT ($(du -h "$OUT" | cut -f1))"
-echo "   Adresse du serveur à saisir dans l'app (même Wi-Fi que ce Mac, backend lancé) : http://$IP:8000"
+echo "   L'app se connecte au serveur en ligne : https://certichain-api-m8zu.onrender.com"
 open -R "$OUT"
