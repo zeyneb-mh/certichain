@@ -27,28 +27,28 @@ const roleSpaces = <RoleSpace>[
     title: 'Ministère',
     subtitle: 'Accrédite les institutions',
     icon: Icons.account_balance,
-    colors: [Color(0xFF5468D4), Color(0xFF8A9AF0)],
+    colors: [Color(0xFF3E5C88), Color(0xFF5B7BA8)],
   ),
   RoleSpace(
     role: 'university',
     title: 'Institut',
     subtitle: 'Émet et révoque les diplômes',
     icon: Icons.school,
-    colors: [Color(0xFF8A63D2), Color(0xFFB39AEE)],
+    colors: [Color(0xFF7A5C8E), Color(0xFF9A7FAE)],
   ),
   RoleSpace(
     role: 'student',
     title: 'Étudiant',
     subtitle: 'Consulte et partage ses diplômes',
     icon: Icons.person,
-    colors: [Color(0xFF2E9C8A), Color(0xFF72CDB8)],
+    colors: [Color(0xFF4F7F72), Color(0xFF6E9E90)],
   ),
   RoleSpace(
     role: 'employer',
     title: 'Entreprise',
     subtitle: 'Vérifie et recrute',
     icon: Icons.business_center,
-    colors: [Color(0xFFD9784E), Color(0xFFF0AA7C)],
+    colors: [Color(0xFF9C7656), Color(0xFFB99472)],
   ),
 ];
 
@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF262E5E), Color(0xFF4B5AA6), Color(0xFF6BA3C4)],
+            colors: [Color(0xFFFBFAF7), Color(0xFFF1F3F7), Color(0xFFE9EEF4)],
           ),
         ),
         child: SafeArea(
@@ -132,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Align(
                       alignment: Alignment.topRight,
                       child: IconButton(
-                        icon: const Icon(Icons.dns_outlined, color: Colors.white70),
+                        icon: const Icon(Icons.dns_outlined, color: Color(0xFF5B6472)),
                         tooltip: 'Serveur',
                         onPressed: _editServer,
                       ),
@@ -142,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const _AppearOnStart(
                       delay: 150,
                       child: Text('Choisissez votre espace',
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+                          style: TextStyle(color: Color(0xFF1F2A44), fontSize: 18, fontWeight: FontWeight.w600)),
                     ),
                     const SizedBox(height: 16),
                     GridView.count(
@@ -164,12 +164,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     const _AppearOnStart(
                       delay: 800,
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(Icons.link, color: Colors.white54, size: 16),
+                        Icon(Icons.link, color: Color(0xFF8A93A3), size: 16),
                         SizedBox(width: 6),
                         Flexible(
                           child: Text('Diplômes sécurisés et infalsifiables',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white54, fontSize: 12)),
+                              style: TextStyle(color: Color(0xFF8A93A3), fontSize: 12)),
                         ),
                       ]),
                     ),
@@ -193,7 +193,7 @@ class _Header extends StatelessWidget {
       Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10))],
+          boxShadow: const [BoxShadow(color: Color(0x261F2A44), blurRadius: 24, offset: Offset(0, 10))],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(28),
@@ -202,10 +202,10 @@ class _Header extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       const Text('CertiChain',
-          style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+          style: TextStyle(color: Color(0xFF1F2A44), fontSize: 34, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
       const SizedBox(height: 6),
       const Text('Le diplôme qui prouve lui-même qu\'il est vrai',
-          textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 15)),
+          textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF5B6472), fontSize: 15)),
     ]);
   }
 }
@@ -247,7 +247,7 @@ class _RoleCardState extends State<_RoleCard> {
                   end: Alignment.bottomRight,
                   colors: s.colors,
                 ),
-                boxShadow: const [BoxShadow(color: Color(0x2E000000), blurRadius: 16, offset: Offset(0, 8))],
+                boxShadow: const [BoxShadow(color: Color(0x261F2A44), blurRadius: 18, offset: Offset(0, 8))],
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
@@ -409,7 +409,7 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
     final s = widget.space;
     final main = s.colors.first;
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FC),
+      backgroundColor: const Color(0xFFF8F8F6),
       body: ListView(padding: EdgeInsets.zero, children: [
         Hero(
           tag: 'role-${s.role}',
@@ -517,7 +517,7 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
         labelText: label,
         prefixIcon: Icon(icon),
         filled: true,
-        fillColor: const Color(0xFFF6F5FC),
+        fillColor: const Color(0xFFF3F4F6),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),

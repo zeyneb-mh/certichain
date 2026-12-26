@@ -125,7 +125,7 @@ class _DiplomaCard extends StatelessWidget {
     final revoked = diploma['revoked'] == true;
     final colors = revoked
         ? [const Color(0xFF9CA3AF), const Color(0xFF6B7280)]
-        : [const Color(0xFF5468D4), const Color(0xFF8A9AF0)];
+        : [const Color(0xFF3E5C88), const Color(0xFF5B7BA8)];
     return GestureDetector(
       onTap: () async {
         await Navigator.push(
