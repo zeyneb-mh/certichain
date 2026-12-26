@@ -86,11 +86,10 @@ class _LoginScreenState extends State<LoginScreen> {
         title: const Text('Adresse du serveur'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: ctrl, keyboardType: TextInputType.url),
-          const SizedBox(height: 8),
-          const Text('Sur un vrai iPhone : l\'IP de ton Mac, ex. http://192.168.1.20:8000',
-              style: TextStyle(fontSize: 12)),
         ]),
         actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, Api.defaultBaseUrl), child: const Text('Par défaut')),
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
           FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('OK')),
         ],
