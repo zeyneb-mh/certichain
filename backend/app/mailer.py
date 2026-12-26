@@ -1,7 +1,9 @@
 """Envoi des e-mails (identifiants des nouveaux comptes, codes de vérification).
 
-Fournisseur : Brevo, par son API HTTPS (les ports SMTP sont bloqués sur l'offre gratuite de Render).
-Sans clé BREVO_API_KEY, aucun e-mail n'est envoyé : le contenu est seulement écrit dans le journal du serveur,
+Deux fournisseurs possibles, tous deux en HTTPS (les ports SMTP sont bloqués sur l'offre gratuite de Render) :
+- MAIL_RELAY_URL : petit script Google Apps Script (docs/relais-gmail.gs) qui envoie depuis la boîte Gmail ;
+- BREVO_API_KEY : API Brevo.
+Sans l'un ou l'autre, aucun e-mail n'est envoyé : le contenu est seulement écrit dans le journal du serveur,
 et la vérification par code est désactivée (développement local, tests).
 """
 from __future__ import annotations
@@ -15,7 +17,7 @@ from . import config
 
 
 def enabled() -> bool:
-    return bool(config.BREVO_API_KEY)
+    return bool(config.MAIL_RELAY_URL or config.BREVO_API_KEY)
 
 
 def _layout(title: str, body_html: str) -> str:
@@ -38,6 +40,8 @@ def send(to: str, subject: str, title: str, body_html: str, background: bool = T
         return False
 
     def _go():
+        if config.MAIL_RELAY_URL:
+            return _relay(to, subject, title, body_html)
         try:
             r = httpx.post(
                 "https://api.brevo.com/v3/smtp/email",
@@ -62,6 +66,24 @@ def send(to: str, subject: str, title: str, body_html: str, background: bool = T
         threading.Thread(target=_go, daemon=True).start()
         return True
     return _go()
+
+
+def _relay(to: str, subject: str, title: str, body_html: str) -> bool:
+    try:
+        r = httpx.post(
+            config.MAIL_RELAY_URL,
+            json={"app": "certichain", "to": to, "subject": subject, "name": config.MAIL_FROM_NAME,
+                  "html": _layout(title, body_html)},
+            timeout=30,
+            follow_redirects=True,  # Apps Script répond par une redirection vers le résultat
+        )
+        ok = r.status_code < 300 and '"ok":true' in r.text.replace(" ", "")
+        if not ok:
+            print(f"[mail] relais : échec vers {to} : {r.status_code} {r.text[:200]}", flush=True)
+        return ok
+    except Exception as e:
+        print(f"[mail] relais : échec vers {to} : {e.__class__.__name__}", flush=True)
+        return False
 
 
 ROLE_LABEL = {"admin": "Ministère", "university": "Institut", "student": "Étudiant", "employer": "Entreprise"}

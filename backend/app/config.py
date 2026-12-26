@@ -49,6 +49,8 @@ DEFAULT_NEW_PASSWORD = _get("DEFAULT_NEW_PASSWORD", "demo1234")
 
 # E-mails (Brevo) : identifiants des nouveaux comptes et codes de vérification
 BREVO_API_KEY = _get("BREVO_API_KEY")
+# ou : relais Google Apps Script qui envoie depuis la boîte Gmail (adresse de l'application web, gardée secrète)
+MAIL_RELAY_URL = _get("MAIL_RELAY_URL")
 MAIL_FROM = _get("MAIL_FROM", "mhedhbizeynebb@gmail.com")
 MAIL_FROM_NAME = _get("MAIL_FROM_NAME", "CertiChain")
 OTP_TTL_MINUTES = int(_get("OTP_TTL_MINUTES", "10"))

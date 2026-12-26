@@ -245,11 +245,11 @@ Le backend est déployé sur **Render** (offre gratuite), depuis la branche
 | Blockchain | Le même contrat sur Polygon Amoy |
 | IA | Groq (modèle Llama 3.3 70B) ; vecteurs de recherche calculés sur le serveur |
 | Disponibilité | UptimeRobot appelle `/health` toutes les 5 minutes pour éviter la mise en veille |
-| E-mails | API Brevo (offre gratuite, 300 e-mails par jour) ; l'offre gratuite de Render bloque l'envoi SMTP |
+| E-mails | Relais Google Apps Script (`docs/relais-gmail.gs`) qui envoie depuis la boîte Gmail de l'équipe, ou API Brevo ; l'offre gratuite de Render bloque l'envoi SMTP |
 
 - La configuration complète est dans `render.yaml` (branche `deploy-render`). Les clés privées et la clé
   Groq sont saisies dans le tableau de bord Render, jamais dans le dépôt.
-- E-mails : sans la variable `BREVO_API_KEY` (cas du Mac en local et des tests), aucun e-mail n'est envoyé et
+- E-mails : sans la variable `MAIL_RELAY_URL` (ou `BREVO_API_KEY`) (cas du Mac en local et des tests), aucun e-mail n'est envoyé et
   la connexion se fait sans code ; le mot de passe initial `demo1234` s'affiche alors à la création du compte.
   Les comptes de démonstration ont des e-mails fictifs : les codes du Ministère et des Instituts partent vers
   l'adresse réelle définie par `DEMO_CONTACT_ADMIN` et `DEMO_CONTACT_UNIVERSITY`. Les étudiants et entreprises
