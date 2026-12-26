@@ -102,9 +102,9 @@ class Web3Chain:
         from web3 import Web3
 
         self.mode = mode
-        if not config.DEPLOYMENT_FILE.exists():
+        if not config.CONTRACT_ADDRESS and not config.DEPLOYMENT_FILE.exists():
             raise RuntimeError("deployment.json introuvable : déployez d'abord le contrat (npm run deploy:local)")
-        dep = json.loads(config.DEPLOYMENT_FILE.read_text())
+        dep = {"address": config.CONTRACT_ADDRESS} if config.CONTRACT_ADDRESS else json.loads(config.DEPLOYMENT_FILE.read_text())
         self.w3 = Web3(Web3.HTTPProvider(config.RPC_URL, request_kwargs={"timeout": 30}))
         abi = json.loads((Path(__file__).parent / "abi.json").read_text())
         self.contract = self.w3.eth.contract(address=Web3.to_checksum_address(dep["address"]), abi=abi)

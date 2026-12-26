@@ -12,11 +12,11 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field as PField
 from sqlmodel import Session, select
 
-from . import config, llm, merkle, pdf
-from .accounts import create_university, create_user, issuer_key
+from . import config, llm, mailer, merkle, otp, pdf
+from .accounts import create_university, create_user, initial_password, issuer_key, welcome
 from .auth import check_password, create_token, current_user, optional_user, require_role
 from .chain import get_chain
-from .models import Diploma, Share, User, Verification, get_session, init_db, now
+from .models import Diploma, Share, User, Verification, engine, get_session, init_db, now
 from .seed import seed
 
 
@@ -24,8 +24,29 @@ from .seed import seed
 @asynccontextmanager
 async def lifespan(_app):
     init_db()
-    seed()
+    if config.SEED:
+        seed()
+    _apply_demo_contacts()
     yield
+
+
+DEMO_DOMAINS = ("@certichain.tn", "@isi.tn", "@ensi.tn", "@insat.tn")
+
+
+def _apply_demo_contacts():
+    """Les comptes de démonstration ont des e-mails fictifs : leurs codes partent vers les adresses réelles configurées."""
+    targets = {"admin": config.DEMO_CONTACT_ADMIN, "university": config.DEMO_CONTACT_UNIVERSITY}
+    if not any(targets.values()):
+        return
+    with Session(engine) as s:
+        for role, contact in targets.items():
+            if not contact:
+                continue
+            for u in s.exec(select(User).where(User.role == role)).all():
+                if u.email.endswith(DEMO_DOMAINS) and u.contact_email != contact:
+                    u.contact_email = contact
+                    s.add(u)
+        s.commit()
 
 
 app = FastAPI(title="CertiChain API", version="1.0.0", description="Vérification intelligente des diplômes", lifespan=lifespan)
@@ -41,6 +62,12 @@ SENSITIVE = {"date_of_birth", "gpa"}
 class LoginIn(BaseModel):
     email: str
     password: str
+    role: Optional[str] = None  # espace choisi dans l'app : refus avant tout envoi de code si ce n'est pas le bon
+
+
+class OtpIn(BaseModel):
+    challenge: str
+    code: str = ""
 
 
 class IssuerIn(BaseModel):
@@ -209,7 +236,7 @@ def issue_diploma(session: Session, university: User, student: User, data: dict[
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "chain_mode": config.CHAIN_MODE, "llm_provider": config.LLM_PROVIDER}
+    return {"status": "ok", "chain_mode": config.CHAIN_MODE, "llm_provider": config.LLM_PROVIDER, "mail": mailer.enabled()}
 
 
 @app.post("/auth/login")
@@ -217,7 +244,28 @@ def login(body: LoginIn, session: Session = Depends(get_session)):
     user = session.exec(select(User).where(User.email == body.email.lower().strip())).first()
     if not user or not check_password(body.password, user.password_hash):
         raise HTTPException(401, "E-mail ou mot de passe incorrect")
+    if body.role and body.role != user.role:
+        space = mailer.ROLE_LABEL.get(user.role, user.role)
+        raise HTTPException(403, f"Mauvais espace : ce compte appartient à l'espace « {space} ».")
+    reason = otp.needed(user)
+    if reason:
+        pending = otp.start(session, user, reason)
+        if pending:
+            return pending
+        # envoi impossible (service d'e-mail indisponible) : on ne bloque pas l'accès
+        print(f"[otp] code non envoyé à {user.email} : connexion sans code", flush=True)
     return {"token": create_token(user), "user": user_out(user)}
+
+
+@app.post("/auth/verify-otp")
+def verify_otp(body: OtpIn, session: Session = Depends(get_session)):
+    user = otp.verify(session, body.challenge, body.code)
+    return {"token": create_token(user), "user": user_out(user)}
+
+
+@app.post("/auth/resend-otp")
+def resend_otp(body: OtpIn, session: Session = Depends(get_session)):
+    return otp.resend(session, body.challenge)
 
 
 @app.get("/me")
@@ -256,15 +304,19 @@ def remove_issuer(address: str, _: User = Depends(require_role("admin"))):
 @app.post("/admin/universities")
 def add_university(body: UniversityIn, _: User = Depends(require_role("admin")), session: Session = Depends(get_session)):
     """Crée l'université, son portefeuille blockchain, l'accrédite et finance ses frais (Polygon)."""
-    uni, txs = create_university(session, body.name, body.email, body.password, wait=False)
+    password = initial_password(body.password)
+    uni, txs = create_university(session, body.name, body.email, password, wait=False)
+    sent = welcome(uni, password)
     return {"id": uni.id, "name": uni.organization, "email": uni.email, "address": uni.chain_address,
-            "password": body.password or config.DEFAULT_NEW_PASSWORD, "transactions": txs, "chain_mode": config.CHAIN_MODE}
+            "password": None if sent else password, "email_sent": sent, "transactions": txs, "chain_mode": config.CHAIN_MODE}
 
 
 @app.post("/admin/employers")
 def add_employer(body: EmployerIn, _: User = Depends(require_role("admin")), session: Session = Depends(get_session)):
-    u = create_user(session, "employer", body.email, body.full_name, body.organization, body.password)
-    return {**user_out(u), "password": body.password or config.DEFAULT_NEW_PASSWORD}
+    password = initial_password(body.password)
+    u = create_user(session, "employer", body.email, body.full_name, body.organization, password)
+    sent = welcome(u, password)
+    return {**user_out(u), "password": None if sent else password, "email_sent": sent}
 
 
 @app.get("/admin/employers")
@@ -289,8 +341,10 @@ def create_diploma(body: DiplomaIn, uni: User = Depends(require_role("university
 
 @app.post("/university/students")
 def add_student(body: StudentIn, _: User = Depends(require_role("university", "admin")), session: Session = Depends(get_session)):
-    u = create_user(session, "student", body.email, body.full_name, password=body.password, visible=body.visible_to_recruiters)
-    return {**user_out(u), "password": body.password or config.DEFAULT_NEW_PASSWORD}
+    password = initial_password(body.password)
+    u = create_user(session, "student", body.email, body.full_name, password=password, visible=body.visible_to_recruiters)
+    sent = welcome(u, password)
+    return {**user_out(u), "password": None if sent else password, "email_sent": sent}
 
 
 @app.get("/university/students")
@@ -553,6 +607,10 @@ def search(body: SearchIn, _: User = Depends(require_role("employer")), session:
     best: dict[int, dict] = {}
     for d, u in rows:
         ensure_skills(d, session)
+        if len(d.embedding or []) != len(qvec):  # fournisseur d'IA changé (ex. Llama -> hors ligne)
+            d.embedding = llm.embed(llm.profile_text(d.fields, d.skills))
+            session.add(d)
+            session.commit()
         score = llm.cosine(qvec, d.embedding or [])
         # Score hybride : similarité des embeddings + couverture réelle des compétences demandées
         # la couverture se calcule sur le diplôme CERTIFIÉ (modules, spécialité, PFE), pas sur la déduction de l'IA

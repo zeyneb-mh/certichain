@@ -223,3 +223,30 @@ class AsyncBody<T> extends StatelessWidget {
 void showError(BuildContext context, Object e) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
 }
+
+/// Bouton de déconnexion avec confirmation (proposé par Salma Rezgui).
+class LogoutButton extends StatelessWidget {
+  const LogoutButton({super.key, required this.space, required this.onLogout});
+  final String space;
+  final VoidCallback onLogout;
+
+  Future<void> _confirm(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.logout, size: 36),
+        title: const Text('Se déconnecter ?'),
+        content: Text('Voulez-vous vraiment quitter votre espace $space ?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Quitter')),
+        ],
+      ),
+    );
+    if (ok == true) onLogout();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      IconButton(icon: const Icon(Icons.logout), tooltip: 'Se déconnecter', onPressed: () => _confirm(context));
+}

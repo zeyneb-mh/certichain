@@ -49,7 +49,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   decoration: InputDecoration(labelText: f.$2, hintText: f.$3),
                 ),
               ),
-            const Text('Mot de passe initial : demo1234', style: TextStyle(fontSize: 12)),
+            const Text('Les identifiants de connexion seront envoyés à cette adresse e-mail.', style: TextStyle(fontSize: 12)),
           ]),
         ),
         actions: [
@@ -105,7 +105,9 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
             ]),
             const SizedBox(height: 8),
-            Text('Connexion : ${r['email']}\nMot de passe : ${r['password']}'),
+            Text(r['email_sent'] == true
+                ? 'Identifiants envoyés par e-mail à ${r['email']} ✉️'
+                : 'Connexion : ${r['email']}\nMot de passe : ${r['password']}'),
             if (txs.containsKey('funding'))
               const Padding(
                 padding: EdgeInsets.only(top: 8),
@@ -139,7 +141,9 @@ class _AdminScreenState extends State<AdminScreen> {
       if (!mounted) return;
       setState(_load);
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Compte créé : ${r['email']} / ${r['password']}')));
+          SnackBar(content: Text(r['email_sent'] == true
+              ? 'Compte créé : identifiants envoyés par e-mail à ${r['email']}'
+              : 'Compte créé : ${r['email']} / ${r['password']}')));
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -172,7 +176,7 @@ class _AdminScreenState extends State<AdminScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_tab == 0 ? 'Universités accréditées' : 'Entreprises'),
-        actions: [IconButton(icon: const Icon(Icons.logout), onPressed: widget.onLogout)],
+        actions: [LogoutButton(space: 'Ministère', onLogout: widget.onLogout)],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

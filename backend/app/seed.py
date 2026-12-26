@@ -113,7 +113,10 @@ def seed():
         for email, name in UNIVERSITIES:
             if not _get(s, email):
                 try:
-                    create_university(s, name, email, PASSWORD)
+                    uni, _ = create_university(s, name, email, PASSWORD)
+                    uni.email_verified = True  # compte de démonstration
+                    s.add(uni)
+                    s.commit()
                 except Exception as e:  # ex. réseau Polygon indisponible : on n'empêche pas le démarrage
                     print(f"[seed] {name} non créée : {e}")
 

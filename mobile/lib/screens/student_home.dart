@@ -34,7 +34,7 @@ class _StudentHomeState extends State<StudentHome> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_tab == 0 ? 'Mon portefeuille' : 'Journal'),
-        actions: [IconButton(icon: const Icon(Icons.logout), onPressed: widget.onLogout)],
+        actions: [LogoutButton(space: 'Étudiant', onLogout: widget.onLogout)],
       ),
       body: RefreshIndicator(
         onRefresh: () async {

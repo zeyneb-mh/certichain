@@ -81,7 +81,7 @@ class _UniversityHomeState extends State<UniversityHome> {
               value: visible,
               onChanged: (v) => setD(() => visible = v),
             ),
-            const Text('Mot de passe initial : demo1234', style: TextStyle(fontSize: 12)),
+            const Text('Les identifiants de connexion seront envoyés à cette adresse e-mail.', style: TextStyle(fontSize: 12)),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
@@ -99,7 +99,9 @@ class _UniversityHomeState extends State<UniversityHome> {
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Étudiant créé : ${r['email']} / ${r['password']}. Vous pouvez maintenant lui émettre un diplôme.')));
+          content: Text(r['email_sent'] == true
+              ? 'Étudiant créé : identifiants envoyés par e-mail à ${r['email']}. Vous pouvez maintenant lui émettre un diplôme.'
+              : 'Étudiant créé : ${r['email']} / ${r['password']}. Vous pouvez maintenant lui émettre un diplôme.')));
     } catch (e) {
       if (mounted) showError(context, e);
     }
@@ -112,7 +114,7 @@ class _UniversityHomeState extends State<UniversityHome> {
         title: Text(Api.instance.user?['organization'] ?? 'Université'),
         actions: [
           IconButton(icon: const Icon(Icons.person_add), tooltip: 'Ajouter un étudiant', onPressed: _addStudent),
-          IconButton(icon: const Icon(Icons.logout), onPressed: widget.onLogout),
+          LogoutButton(space: 'Institut', onLogout: widget.onLogout),
         ],
       ),
       body: RefreshIndicator(

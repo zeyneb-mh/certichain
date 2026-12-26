@@ -60,7 +60,13 @@ par défaut : il suffit d'installer l'app (iPhone ou APK Android) et de se conne
 
 - Page d'accueil animée avec 4 espaces : **Ministère**, **Institut**, **Étudiant**, **Entreprise**.
 - Chaque espace n'accepte que les comptes de son rôle (message « Mauvais espace » sinon).
-- « Se souvenir de moi » : identifiants gardés chiffrés dans le trousseau de l'iPhone.
+- Champs vides à l'ouverture : un toucher sur « E-mail » propose les **comptes enregistrés** de cet espace
+  (« Se souvenir de moi », stockage chiffré dans le trousseau de l'iPhone / Keystore Android) ; chaque compte
+  peut être oublié d'un geste.
+- Vérification du format de l'e-mail avant l'envoi.
+- **Code de vérification par e-mail** (6 chiffres, valable 10 minutes, 5 essais) : à chaque connexion pour les
+  espaces Ministère et Institut, et à la première connexion d'un nouveau compte pour valider son adresse.
+- Déconnexion avec confirmation dans chaque espace.
 - Adresse du serveur réglable dans l'app (icône en haut à droite).
 
 ### Espace Ministère
@@ -70,11 +76,13 @@ par défaut : il suffit d'installer l'app (iPhone ou APK Android) et de se conne
   envoi de POL pour ses frais.
 - **Retirer une accréditation** : inscrit sur la blockchain ; ses diplômes deviennent « Université non accréditée ».
 - Gestion des entreprises (comptes recruteurs).
+- Chaque nouveau compte (université ou entreprise) reçoit **ses identifiants par e-mail**, avec un mot de passe
+  aléatoire.
 
 ### Espace Institut (université)
 
 - Liste des diplômes émis et de leur statut.
-- **Ajouter un étudiant** (visible ou non par les recruteurs).
+- **Ajouter un étudiant** (visible ou non par les recruteurs) : l'étudiant reçoit ses identifiants par e-mail.
 - **Émettre un diplôme** : diplôme, spécialité, année, mention, moyenne, date de naissance, modules, projet de
   fin d'études → empreinte inscrite sur Polygon, PDF officiel généré, compétences analysées par l'IA.
 - **Révoquer** un diplôme avec un motif (définitif, inscrit sur la blockchain).
@@ -86,13 +94,14 @@ par défaut : il suffit d'installer l'app (iPhone ou APK Android) et de se conne
   prouvés grâce à l'arbre de Merkle.
 - **QR code à durée limitée** (1 h, 24 h, 7 jours, 30 jours), code copiable, liste des partages, retrait d'un partage.
 - Télécharger ou partager le **PDF officiel** (avec QR code intégré).
-- Générer une **copie falsifiée de démonstration** pour tester la détection.
+- Générer une **copie falsifiée de démonstration** pour tester la détection (menu ⋮ du diplôme).
 - **Journal** : qui a vérifié le diplôme, quand, et comment (QR ou PDF).
 - Choisir d'être **visible ou non** dans la recherche des recruteurs.
 
 ### Espace Entreprise
 
-- **Scanner un QR code** avec la caméra, ou saisir le code à la main.
+- Page d'accueil « Vérifier un diplôme » avec des choix clairs : **Scanner un QR code** (caméra en plein écran),
+  **Saisir le code**, **Importer un PDF**, **Trouver des candidats**.
 - **Importer un PDF** : les champs sont relus et comparés à la blockchain.
 - **Verdict animé** avec vibration : Authentique · Falsifié · Révoqué (avec motif) · Université non accréditée ·
   QR expiré · Inconnu.
@@ -236,9 +245,14 @@ Le backend est déployé sur **Render** (offre gratuite), depuis la branche
 | Blockchain | Le même contrat sur Polygon Amoy |
 | IA | Groq (modèle Llama 3.3 70B) ; vecteurs de recherche calculés sur le serveur |
 | Disponibilité | UptimeRobot appelle `/health` toutes les 5 minutes pour éviter la mise en veille |
+| E-mails | API Brevo (offre gratuite, 300 e-mails par jour) ; l'offre gratuite de Render bloque l'envoi SMTP |
 
 - La configuration complète est dans `render.yaml` (branche `deploy-render`). Les clés privées et la clé
   Groq sont saisies dans le tableau de bord Render, jamais dans le dépôt.
+- E-mails : sans la variable `BREVO_API_KEY` (cas du Mac en local et des tests), aucun e-mail n'est envoyé et
+  la connexion se fait sans code ; le mot de passe initial `demo1234` s'affiche alors à la création du compte.
+  Les comptes de démonstration ont des e-mails fictifs : leurs codes partent vers les adresses réelles
+  `DEMO_CONTACT_ADMIN` (Ministère) et `DEMO_CONTACT_UNIVERSITY` (Instituts).
 - Limites de l'offre gratuite : une première requête peut prendre environ une minute si le serveur était en
   veille, et la base PostgreSQL gratuite expire au bout de 30 jours.
 
@@ -320,11 +334,11 @@ Autres fournisseurs possibles dans `backend/.env` : `LLM_PROVIDER=openai` (avec 
 | Partie | Commande | Résultat |
 | --- | --- | --- |
 | Contrat | `cd contracts && npx hardhat test` | 8 tests réussis |
-| Serveur | tâche `3 · Tests du backend`, ou `cd backend && python -m pytest -q` | 9 tests réussis |
+| Serveur | tâche `3 · Tests du backend`, ou `cd backend && python -m pytest -q` | 11 tests réussis |
 | App mobile | `cd mobile && flutter test` | 3 tests réussis |
 
 Ils couvrent l'arbre de Merkle, le parcours complet, la détection d'un PDF falsifié, la révocation, les rôles,
-le consentement à la recherche, l'écran d'accueil et la connexion par espace, l'ajout d'universités, d'étudiants et d'entreprises, et le refus d'une
+le consentement à la recherche, les identifiants et codes envoyés par e-mail, le refus d'un compte dans le mauvais espace, l'écran d'accueil et la connexion par espace, l'ajout d'universités, d'étudiants et d'entreprises, et le refus d'une
 université non accréditée.
 
 ---
@@ -338,6 +352,7 @@ université non accréditée.
 | « Lost connection to device » | L'app lancée par la tâche 5 a besoin du câble ; pour filmer ou tester sans câble, utilise la tâche 9 |
 | Xcode : « Flutter/Flutter.h file not found » | Ne pas compiler avec ▶ dans Xcode : ferme Xcode et lance la tâche 5 ou 9 (Flutter prépare les fichiers) |
 | Erreur de compilation de l'app | Tâche `5d · Vérifier le code de l'app`, puis `5b · Diagnostic iOS` |
+| Code de vérification non reçu | Regarder dans les spams (expéditeur « CertiChain »), puis « Renvoyer le code » ; le code est valable 10 minutes |
 | Une émission prend quelques secondes | Normal sur Polygon : 5 à 10 secondes par transaction |
 
 ---
@@ -345,6 +360,8 @@ université non accréditée.
 ## Sécurité
 
 - Mots de passe hachés (PBKDF2), sessions par jeton JWT, contrôle du rôle sur chaque route.
+- Double authentification par code e-mail pour le Ministère et les Instituts ; codes stockés hachés, à usage
+  unique, limités dans le temps et en nombre d'essais.
 - Clés des universités chiffrées dans la base (format keystore Ethereum).
 - Les fichiers `.env`, les bases de données et les clés sont exclus du dépôt (`.gitignore`).
 - Les portefeuilles utilisés sont des portefeuilles **de test**, sans valeur réelle.

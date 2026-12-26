@@ -21,11 +21,20 @@ PUBLIC_BASE_URL = _get("PUBLIC_BASE_URL", "http://localhost:8000")
 
 # Base de données
 DATABASE_URL = _get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'certichain.db'}")
+# Render fournit une URL « postgres://… » : SQLAlchemy attend « postgresql://… »
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+# Données de démo au démarrage (mettre SEED=0 en ligne : la base y est importée depuis le Mac)
+if DATABASE_URL.startswith("postgresql://"):  # pilote psycopg2 (installé par requirements.txt)
+    DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len("postgresql://"):]
+SEED = _get("SEED", "1") != "0"
 
 # Blockchain : mock | local | amoy
 CHAIN_MODE = _get("CHAIN_MODE", "mock").lower()
 RPC_URL = _get("RPC_URL", "http://127.0.0.1:8545")
 DEPLOYMENT_FILE = BASE_DIR / "deployment.json"
+# Adresse du contrat déployé (sinon lue dans deployment.json)
+CONTRACT_ADDRESS = _get("CONTRACT_ADDRESS")
 # Clés par défaut = comptes de test PUBLICS de Hardhat (#0 autorité, #1 université). Uniquement pour le mode local.
 AUTHORITY_PRIVATE_KEY = _get(
     "AUTHORITY_PRIVATE_KEY", "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
@@ -37,6 +46,17 @@ UNIVERSITY_PRIVATE_KEY = _get(
 UNIVERSITY_FUNDING = float(_get("UNIVERSITY_FUNDING", "0.1"))
 UNIVERSITY_MIN_BALANCE = float(_get("UNIVERSITY_MIN_BALANCE", "0.05"))
 DEFAULT_NEW_PASSWORD = _get("DEFAULT_NEW_PASSWORD", "demo1234")
+
+# E-mails (Brevo) : identifiants des nouveaux comptes et codes de vérification
+BREVO_API_KEY = _get("BREVO_API_KEY")
+MAIL_FROM = _get("MAIL_FROM", "mhedhbizeynebb@gmail.com")
+MAIL_FROM_NAME = _get("MAIL_FROM_NAME", "CertiChain")
+OTP_TTL_MINUTES = int(_get("OTP_TTL_MINUTES", "10"))
+# rôles qui reçoivent un code à chaque connexion (les autres : seulement pour valider leur e-mail)
+OTP_ROLES = {r.strip() for r in _get("OTP_ROLES", "admin,university").split(",") if r.strip()}
+# adresses où envoyer les codes des comptes de démonstration (leurs e-mails de connexion sont fictifs)
+DEMO_CONTACT_ADMIN = _get("DEMO_CONTACT_ADMIN")
+DEMO_CONTACT_UNIVERSITY = _get("DEMO_CONTACT_UNIVERSITY")
 EXPLORER_TX_URL = _get("EXPLORER_TX_URL", "https://amoy.polygonscan.com/tx/")
 
 # IA : openai | ollama | offline (auto = openai si clé, sinon offline)

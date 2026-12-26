@@ -69,7 +69,28 @@ class _DiplomaDetailScreenState extends State<DiplomaDetailScreen> {
   Widget build(BuildContext context) {
     final isStudent = Api.instance.role == 'student';
     return Scaffold(
-      appBar: AppBar(title: const Text('Diplôme')),
+      appBar: AppBar(
+        title: const Text('Diplôme'),
+        actions: [
+          // menu ⋮ : la version falsifiée de démonstration n'encombre plus l'écran (idée de Salma Rezgui)
+          if (isStudent)
+            PopupMenuButton<String>(
+              onSelected: (value) async {
+                if (value == 'forged') _sharePdf(await _future, forged: true);
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'forged',
+                  child: ListTile(
+                    leading: Icon(Icons.science_outlined, color: Color(0xFFE08A3C)),
+                    title: Text('Générer un PDF falsifié (test)'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
       body: AsyncBody<Map<String, dynamic>>(
         future: _future,
         onRetry: () => setState(_load),
@@ -103,12 +124,6 @@ class _DiplomaDetailScreenState extends State<DiplomaDetailScreen> {
                   subtitle: Text('Diplôme officiel · identifiant ${d['public_id']}'),
                   trailing: const Icon(Icons.ios_share),
                   onTap: () => _sharePdf(d),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.science_outlined, color: Colors.orange),
-                  title: const Text('Créer une version falsifiée (démo)'),
-                  subtitle: const Text('Mention modifiée, pour tester la détection côté entreprise'),
-                  onTap: () => _sharePdf(d, forged: true),
                 ),
               ]),
             ),

@@ -121,8 +121,24 @@ class Api {
     return _decode(await http.Response.fromStream(streamed));
   }
 
-  Future<void> login(String email, String password) async {
-    final data = await post('/auth/login', {'email': email, 'password': password});
+  /// Connexion. Retourne null si la session est ouverte, ou la demande de code
+  /// (`challenge`, `sent_to`, `reason`) quand un code envoyé par e-mail est nécessaire.
+  Future<Map<String, dynamic>?> login(String email, String password, {String? role}) async {
+    final data = Map<String, dynamic>.from(
+        await post('/auth/login', {'email': email, 'password': password, if (role != null) 'role': role}));
+    if (data['otp_required'] == true) return data;
+    await _open(data);
+    return null;
+  }
+
+  Future<void> verifyOtp(String challenge, String code) async {
+    await _open(Map<String, dynamic>.from(await post('/auth/verify-otp', {'challenge': challenge, 'code': code})));
+  }
+
+  Future<Map<String, dynamic>> resendOtp(String challenge) async =>
+      Map<String, dynamic>.from(await post('/auth/resend-otp', {'challenge': challenge}));
+
+  Future<void> _open(Map<String, dynamic> data) async {
     _token = data['token'];
     user = Map<String, dynamic>.from(data['user']);
     await _secure.write(key: 'token', value: _token);

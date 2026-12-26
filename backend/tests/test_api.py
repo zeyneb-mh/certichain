@@ -163,3 +163,51 @@ def test_forged_pdf_endpoint_is_detected(client):
     r = client.post("/verify/pdf", headers=employer, files={"file": ("f.pdf", fake.content, "application/pdf")}).json()
     assert r["verdict"] == "tampered"
     assert [f["field"] for f in r["fields"] if f["status"] == "modified"] == ["honors"]
+
+
+def test_email_otp_flow(client, monkeypatch):
+    """Avec les e-mails activés : identifiants envoyés à la création, code demandé à la connexion."""
+    from app import config, mailer
+
+    sent = []
+    monkeypatch.setattr(config, "BREVO_API_KEY", "test")
+    monkeypatch.setattr(mailer, "send", lambda to, subject, title, body, background=True: sent.append((to, subject, body)) or True)
+
+    # l'admin reçoit un code à chaque connexion
+    r = client.post("/auth/login", json={"email": "admin@certichain.tn", "password": "demo1234"})
+    assert r.status_code == 200 and r.json()["otp_required"]
+    challenge = r.json()["challenge"]
+    code = sent[-1][1].split(": ")[-1]
+    assert client.post("/auth/verify-otp", json={"challenge": challenge, "code": "000000" if code != "000000" else "111111"}).status_code == 401
+    r = client.post("/auth/verify-otp", json={"challenge": challenge, "code": code})
+    assert r.status_code == 200
+    admin = {"Authorization": f"Bearer {r.json()['token']}"}
+    # le code ne sert qu'une fois
+    assert client.post("/auth/verify-otp", json={"challenge": challenge, "code": code}).status_code == 400
+
+    # création d'un étudiant : mot de passe aléatoire envoyé par e-mail, pas renvoyé à l'écran
+    r = client.post("/university/students", headers=admin, json={"full_name": "Rania Test", "email": "rania@exemple.tn"})
+    assert r.status_code == 200 and r.json()["email_sent"] and r.json()["password"] is None
+    to, subject, body = sent[-1]
+    assert to == "rania@exemple.tn" and "identifiants" in subject
+    password = body.split("Mot de passe : <b>")[1].split("</b>")[0]
+
+    # première connexion de l'étudiant : code pour valider l'adresse, puis plus de code
+    r = client.post("/auth/login", json={"email": "rania@exemple.tn", "password": password})
+    assert r.json()["reason"] == "verify"
+    code = sent[-1][1].split(": ")[-1]
+    assert client.post("/auth/verify-otp", json={"challenge": r.json()["challenge"], "code": code}).status_code == 200
+    r = client.post("/auth/login", json={"email": "rania@exemple.tn", "password": password})
+    assert "token" in r.json()
+
+    # renvoi d'un code
+    r = client.post("/auth/login", json={"email": "admin@certichain.tn", "password": "demo1234"})
+    r2 = client.post("/auth/resend-otp", json={"challenge": r.json()["challenge"]})
+    assert r2.status_code == 200 and r2.json()["challenge"] != r.json()["challenge"]
+
+
+def test_login_refuses_wrong_space(client):
+    r = client.post("/auth/login", json={"email": "rh@techcorp.tn", "password": "demo1234", "role": "student"})
+    assert r.status_code == 403 and "Entreprise" in r.json()["detail"]
+    r = client.post("/auth/login", json={"email": "rh@techcorp.tn", "password": "demo1234", "role": "employer"})
+    assert "token" in r.json()

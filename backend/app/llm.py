@@ -227,6 +227,8 @@ def profile_text(fields: dict[str, Any], skills: dict | None) -> str:
 
 
 def embed(text: str) -> list[float]:
+    if "groq.com" in config.OPENAI_BASE_URL:  # Groq ne propose pas d'embeddings : vecteurs locaux
+        return _offline_embed(text)
     if config.LLM_PROVIDER == "offline":
         return _offline_embed(text)
     try:

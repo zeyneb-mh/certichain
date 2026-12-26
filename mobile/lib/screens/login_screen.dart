@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -328,28 +330,93 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
     _loadSaved();
   }
 
+  // ------------------------------------------------ comptes enregistrés sur ce téléphone
+  // Les champs restent vides : un toucher sur « E-mail » propose les comptes enregistrés
+  // de cet espace (stockage chiffré : Trousseau iOS / Keystore Android).
+
+  List<Map<String, String>> _saved = [];
+
   Future<void> _loadSaved() async {
     try {
-      final email = await _store.read(key: '$_key-email');
-      final pass = await _store.read(key: '$_key-password');
-      if (!mounted || email == null) return;
-      setState(() {
-        _email.text = email;
-        _password.text = pass ?? '';
-      });
+      final raw = await _store.read(key: '$_key-accounts');
+      var list = <Map<String, String>>[];
+      if (raw != null) {
+        list = [for (final a in jsonDecode(raw) as List) Map<String, String>.from(a as Map)];
+      } else {
+        // ancienne version de l'app : un seul compte enregistré
+        final email = await _store.read(key: '$_key-email');
+        if (email != null) list = [{'email': email, 'password': await _store.read(key: '$_key-password') ?? ''}];
+      }
+      if (mounted) setState(() => _saved = list);
+    } catch (_) {}
+  }
+
+  Future<void> _writeSaved() async {
+    try {
+      await _store.write(key: '$_key-accounts', value: jsonEncode(_saved));
+      await _store.delete(key: '$_key-email');
+      await _store.delete(key: '$_key-password');
     } catch (_) {}
   }
 
   Future<void> _saveOrForget(String email) async {
-    try {
-      if (_remember) {
-        await _store.write(key: '$_key-email', value: email);
-        await _store.write(key: '$_key-password', value: _password.text);
-      } else {
-        await _store.delete(key: '$_key-email');
-        await _store.delete(key: '$_key-password');
-      }
-    } catch (_) {}
+    _saved.removeWhere((a) => a['email'] == email);
+    if (_remember) _saved.insert(0, {'email': email, 'password': _password.text});
+    await _writeSaved();
+  }
+
+  Future<void> _pickAccount() async {
+    if (_saved.isEmpty) return;
+    final main = widget.space.colors.first;
+    final picked = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Comptes enregistrés · ${widget.space.title}',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            ),
+            for (final a in List.of(_saved))
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: main.withValues(alpha: 0.12),
+                  child: Text(a['email']!.substring(0, 1).toUpperCase(), style: TextStyle(color: main)),
+                ),
+                title: Text(a['email']!),
+                subtitle: const Text('Mot de passe enregistré'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: 'Oublier ce compte',
+                  onPressed: () async {
+                    _saved.removeWhere((x) => x['email'] == a['email']);
+                    await _writeSaved();
+                    setSheet(() {});
+                    if (mounted) setState(() {});
+                    if (_saved.isEmpty && ctx.mounted) Navigator.pop(ctx);
+                  },
+                ),
+                onTap: () => Navigator.pop(ctx, a),
+              ),
+            ListTile(
+              leading: const CircleAvatar(backgroundColor: Color(0xFFF3F4F6), child: Icon(Icons.person_add_alt)),
+              title: const Text('Utiliser un autre compte'),
+              onTap: () => Navigator.pop(ctx),
+            ),
+            const SizedBox(height: 8),
+          ]),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _email.text = picked['email']!;
+      _password.text = picked['password'] ?? '';
+    });
+    FocusScope.of(context).unfocus();
   }
 
   String _spaceName(String role) {
@@ -359,15 +426,26 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
     return role;
   }
 
+  static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   Future<void> _login() async {
-    final email = _email.text.trim();
+    final email = _email.text.trim().toLowerCase();
     if (email.isEmpty || _password.text.isEmpty) {
       _message('Champs manquants', 'Saisissez votre e-mail et votre mot de passe.', Icons.edit_note);
       return;
     }
+    if (!_emailRe.hasMatch(email)) {
+      _message('E-mail invalide', 'Vérifiez l\'adresse saisie (exemple : prenom.nom@ensi-uma.tn).', Icons.alternate_email);
+      return;
+    }
     setState(() => _loading = true);
     try {
-      await Api.instance.login(email, _password.text);
+      final pending = await Api.instance.login(email, _password.text, role: widget.space.role);
+      if (pending != null) {
+        if (mounted) setState(() => _loading = false);
+        final ok = await _askCode(pending);
+        if (!ok) return;
+      }
       final role = Api.instance.role;
       if (role != widget.space.role) {
         await Api.instance.logout();
@@ -385,11 +463,106 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);
       widget.onLoggedIn();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      final text = '$e';
+      if (text.startsWith('Mauvais espace')) {
+        _message('Mauvais espace',
+            '${text.replaceFirst('Mauvais espace : ', '')}\nIci, seuls les comptes « ${widget.space.title} » peuvent se connecter.',
+            Icons.block);
+      } else {
+        showError(context, e);
+      }
     } catch (e) {
       if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Fenêtre de saisie du code reçu par e-mail. Retourne true si la session est ouverte.
+  Future<bool> _askCode(Map<String, dynamic> first) async {
+    var pending = first;
+    final code = TextEditingController();
+    String? error;
+    bool busy = false;
+    final main = widget.space.colors.first;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setD) {
+        Future<void> submit() async {
+          if (code.text.trim().length != 6) {
+            setD(() => error = 'Le code contient 6 chiffres');
+            return;
+          }
+          setD(() {
+            busy = true;
+            error = null;
+          });
+          try {
+            await Api.instance.verifyOtp(pending['challenge'], code.text.trim());
+            if (ctx.mounted) Navigator.pop(ctx, true);
+          } catch (e) {
+            setD(() {
+              busy = false;
+              error = '$e';
+            });
+          }
+        }
+
+        return AlertDialog(
+          icon: Icon(Icons.mark_email_read_outlined, color: main, size: 40),
+          title: Text(pending['reason'] == 'verify' ? 'Confirmez votre e-mail' : 'Code de vérification'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('Un code à 6 chiffres a été envoyé à\n${pending['sent_to']}', textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            TextField(
+              controller: code,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              maxLength: 6,
+              textAlign: TextAlign.center,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(fontSize: 28, letterSpacing: 10, fontWeight: FontWeight.bold),
+              onChanged: (v) {
+                if (v.length == 6 && !busy) submit();
+              },
+              decoration: InputDecoration(counterText: '', errorText: error, hintText: '••••••'),
+            ),
+            TextButton.icon(
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Renvoyer le code'),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      try {
+                        pending = await Api.instance.resendOtp(pending['challenge']);
+                        setD(() {
+                          error = null;
+                          code.clear();
+                        });
+                      } catch (e) {
+                        setD(() => error = '$e');
+                      }
+                    },
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: busy ? null : () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: main),
+              onPressed: busy ? null : submit,
+              child: busy
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Text('Valider'),
+            ),
+          ],
+        );
+      }),
+    );
+    return ok == true;
   }
 
   void _message(String title, String text, IconData icon) {
@@ -464,7 +637,18 @@ class _RoleLoginScreenState extends State<RoleLoginScreen> {
                   autocorrect: false,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.username, AutofillHints.email],
-                  decoration: _deco('E-mail', Icons.alternate_email, main),
+                  onTap: () {
+                    if (_email.text.isEmpty && _saved.isNotEmpty) _pickAccount();
+                  },
+                  decoration: _deco('E-mail', Icons.alternate_email, main).copyWith(
+                    suffixIcon: _saved.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.people_alt_outlined),
+                            tooltip: 'Comptes enregistrés',
+                            onPressed: _pickAccount,
+                          ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(

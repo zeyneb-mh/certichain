@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import re
+import secrets
 
 from fastapi import HTTPException
 from sqlmodel import Session, select
 
-from . import config, wallets
+from . import config, mailer, wallets
 from .auth import hash_password
 from .chain import get_chain
 from .models import User
@@ -23,6 +24,22 @@ def _check_email(session: Session, email: str) -> str:
     return email
 
 
+def initial_password(password: str | None) -> str:
+    """Mot de passe du nouveau compte : celui saisi, sinon un mot de passe aléatoire envoyé par e-mail
+    (ou le mot de passe de démonstration quand les e-mails ne sont pas configurés)."""
+    if password:
+        return password
+    if mailer.enabled():
+        alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+        return "".join(secrets.choice(alphabet) for _ in range(10))
+    return config.DEFAULT_NEW_PASSWORD
+
+
+def welcome(user: User, password: str) -> bool:
+    """Envoie les identifiants au nouveau compte. Retourne True si un e-mail est parti."""
+    return mailer.send_credentials(user.contact_email or user.email, user.full_name, user.role, user.email, password)
+
+
 def issuer_key(uni: User) -> str | None:
     """Clé privée déchiffrée de l'université (None = clé par défaut du .env, ou mode simulé)."""
     return wallets.decrypt_key(uni.chain_key)
@@ -32,6 +49,7 @@ def create_university(session: Session, name: str, email: str, password: str | N
                       wait: bool = True) -> tuple[User, dict]:
     """Crée le compte, génère le portefeuille, l'accrédite sur le smart contract et lui envoie de quoi payer ses frais."""
     email = _check_email(session, email)
+    password = password or config.DEFAULT_NEW_PASSWORD
     chain = get_chain()
     address, key = wallets.new_wallet()
     txs = {"accreditation": chain.add_issuer(address, name, wait=wait)}
@@ -47,7 +65,8 @@ def create_university(session: Session, name: str, email: str, password: str | N
         organization=name,
         chain_address=address,
         chain_key=wallets.encrypt_key(key),
-        password_hash=hash_password(password or config.DEFAULT_NEW_PASSWORD),
+        password_hash=hash_password(password),
+        email_verified=not mailer.enabled(),
     )
     session.add(uni)
     session.commit()
@@ -58,6 +77,7 @@ def create_university(session: Session, name: str, email: str, password: str | N
 def create_user(session: Session, role: str, email: str, full_name: str, organization: str = "",
                 password: str | None = None, visible: bool = False) -> User:
     email = _check_email(session, email)
+    password = password or config.DEFAULT_NEW_PASSWORD
     if not full_name.strip():
         raise HTTPException(400, "Le nom est obligatoire")
     user = User(
@@ -66,7 +86,8 @@ def create_user(session: Session, role: str, email: str, full_name: str, organiz
         role=role,
         organization=organization.strip(),
         visible_to_recruiters=visible,
-        password_hash=hash_password(password or config.DEFAULT_NEW_PASSWORD),
+        password_hash=hash_password(password),
+        email_verified=not mailer.enabled(),
     )
     session.add(user)
     session.commit()
