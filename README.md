@@ -162,7 +162,8 @@ certichain/
 ├── contracts/     Contrat Solidity, tests Hardhat, script de déploiement
 ├── scripts/       Scripts lancés par les tâches VS Code
 ├── docs/          Documentation détaillée
-└── .vscode/       Tâches VS Code (tout se lance en un clic)
+├── .vscode/       Tâches VS Code (tout se lance en un clic)
+└── render.yaml    Configuration du serveur en ligne (Render)
 ```
 
 ---
@@ -235,8 +236,8 @@ terminal de VS Code.
 
 ## Version en ligne
 
-Le backend est déployé sur **Render** (offre gratuite), depuis la branche
-[`deploy-render`](https://github.com/zeyneb-mh/certichain/tree/deploy-render) du dépôt.
+Le backend est déployé sur **Render** (offre gratuite), directement depuis la branche `main` : chaque
+publication sur `main` met le serveur en ligne à jour automatiquement.
 
 | Élément | En ligne |
 | --- | --- |
@@ -247,7 +248,7 @@ Le backend est déployé sur **Render** (offre gratuite), depuis la branche
 | Disponibilité | UptimeRobot appelle `/health` toutes les 5 minutes pour éviter la mise en veille |
 | E-mails | Relais Google Apps Script (`docs/relais-gmail.gs`) qui envoie depuis la boîte Gmail de l'équipe, ou API Brevo ; l'offre gratuite de Render bloque l'envoi SMTP |
 
-- La configuration complète est dans `render.yaml` (branche `deploy-render`). Les clés privées et la clé
+- La configuration complète est dans [`render.yaml`](render.yaml), à la racine du dépôt. Les clés privées et la clé
   Groq sont saisies dans le tableau de bord Render, jamais dans le dépôt.
 - E-mails : sans la variable `MAIL_RELAY_URL` (ou `BREVO_API_KEY`) (cas du Mac en local et des tests), aucun e-mail n'est envoyé et
   la connexion se fait sans code ; le mot de passe initial `demo1234` s'affiche alors à la création du compte.
