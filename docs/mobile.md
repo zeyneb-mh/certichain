@@ -9,7 +9,7 @@ viennent de l'API du serveur ; l'app ne parle jamais directement à la blockchai
 | Fichier | Rôle |
 | --- | --- |
 | `main.dart` | Démarrage, thème clair/sombre, choix de l'écran selon le rôle connecté |
-| `services/api.dart` | Appels HTTP à l'API, jeton de connexion, adresse du serveur réglable |
+| `services/api.dart` | Appels HTTP à l'API, jeton de connexion, code reçu par e-mail |
 | `widgets/common.dart` | Verdict animé avec vibration, cartes de champs et de compétences |
 | `screens/login_screen.dart` | Accueil avec les 4 espaces, connexion par espace, « Se souvenir de moi » |
 | `screens/admin_screen.dart` | Ministère : universités accréditées, ajout et retrait, entreprises |
@@ -38,8 +38,8 @@ viennent de l'API du serveur ; l'app ne parle jamais directement à la blockchai
 - **Partage** : `qr_flutter` génère le QR code ; `share_plus` et `path_provider` partagent le PDF.
 - **Textes** : l'app parle de « registre sécurisé » plutôt que de blockchain, pour rester claire
   pour tous les utilisateurs ; côté étudiant, le statut est « Certificat vérifié ».
-- **Serveur** : l'adresse se règle depuis l'accueil (icône en haut à droite), utile quand l'IP
-  du Mac change.
+- **Serveur** : l'app utilise le serveur en ligne (Render). Pour le serveur du Mac, lancer l'app
+  avec `--dart-define=API_URL=http://<IP-du-Mac>:8000`.
 
 ## Lancer l'app
 

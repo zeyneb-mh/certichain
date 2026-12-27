@@ -67,7 +67,7 @@ par défaut : il suffit d'installer l'app (iPhone ou APK Android) et de se conne
 - **Code de vérification par e-mail** (6 chiffres, valable 10 minutes, 5 essais) : à chaque connexion pour les
   espaces Ministère et Institut, et à la première connexion d'un nouveau compte pour valider son adresse.
 - Déconnexion avec confirmation dans chaque espace.
-- Adresse du serveur réglable dans l'app (icône en haut à droite).
+- L'app se connecte directement au serveur en ligne, sans réglage.
 
 ### Espace Ministère
 
@@ -222,8 +222,8 @@ Internet (Wi-Fi ou 4G), et connecte-toi.
 
 1. Dans VS Code, lance la tâche **`2 · Lancer le backend`** et attends `Application startup complete`.
 2. Mets le téléphone sur le **même Wi-Fi** que le Mac.
-3. Dans l'app, touche l'icône serveur (en haut à droite de l'accueil) et mets `http://<IP-du-Mac>:8000`
-   (l'IP s'affiche avec la tâche 1).
+3. Lance l'app en lui donnant l'adresse du Mac (l'IP s'affiche avec la tâche 1) :
+   `cd mobile && flutter run --dart-define=API_URL=http://<IP-du-Mac>:8000`
 
 L'API locale est consultable dans le navigateur : http://localhost:8000/docs. Pour arrêter : **Ctrl+C** dans le
 terminal de VS Code.
@@ -349,7 +349,7 @@ université non accréditée.
 
 | Problème | Solution |
 | --- | --- |
-| « Serveur injoignable » dans l'app | Serveur en ligne : vérifie Internet et réessaie après une minute (réveil du serveur). Serveur sur le Mac : même Wi-Fi que le téléphone, et adresse `http://<IP-du-Mac>:8000` dans l'app |
+| « Serveur injoignable » dans l'app | Serveur en ligne : vérifie Internet et réessaie après une minute (réveil du serveur). Serveur sur le Mac : même Wi-Fi que le téléphone, et app lancée avec `--dart-define=API_URL=http://<IP-du-Mac>:8000` |
 | L'app ne s'ouvre plus sur l'iPhone | Expiration après 7 jours (compte Apple gratuit) : rebranche l'iPhone et relance la tâche 9 |
 | « Lost connection to device » | L'app lancée par la tâche 5 a besoin du câble ; pour filmer ou tester sans câble, utilise la tâche 9 |
 | Xcode : « Flutter/Flutter.h file not found » | Ne pas compiler avec ▶ dans Xcode : ferme Xcode et lance la tâche 5 ou 9 (Flutter prépare les fichiers) |

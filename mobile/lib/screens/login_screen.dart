@@ -80,29 +80,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  Future<void> _editServer() async {
-    final ctrl = TextEditingController(text: Api.instance.baseUrl);
-    final url = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Adresse du serveur'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: ctrl, keyboardType: TextInputType.url),
-        ]),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, Api.defaultBaseUrl), child: const Text('Par défaut')),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('OK')),
-        ],
-      ),
-    );
-    if (url != null && url.isNotEmpty) {
-      await Api.instance.setBaseUrl(url);
-      if (mounted) setState(() {});
-    }
-  }
-
   void _open(RoleSpace space) {
     Navigator.of(context).push(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 450),
@@ -131,14 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   child: Column(children: [
-                    Align(
-                      alignment: Alignment.topRight,
-                      child: IconButton(
-                        icon: const Icon(Icons.dns_outlined, color: Color(0xFF5B6472)),
-                        tooltip: 'Serveur',
-                        onPressed: _editServer,
-                      ),
-                    ),
+                    const SizedBox(height: 40),
                     const _AppearOnStart(delay: 0, child: _Header()),
                     const SizedBox(height: 28),
                     const _AppearOnStart(

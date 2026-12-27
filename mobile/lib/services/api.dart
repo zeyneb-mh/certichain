@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiException implements Exception {
   ApiException(this.message);
@@ -22,12 +21,13 @@ class Api {
   Map<String, dynamic>? user;
   late String baseUrl;
 
-  /// Serveur en ligne (Render) par défaut ; modifiable dans l'app (« Adresse du serveur »).
-  static const String defaultBaseUrl = 'https://certichain-api-m8zu.onrender.com';
+  /// Serveur en ligne (Render). Pour tester avec le serveur du Mac, lancer l'app avec
+  /// --dart-define=API_URL=http://<IP-du-Mac>:8000
+  static const String defaultBaseUrl =
+      String.fromEnvironment('API_URL', defaultValue: 'https://certichain-api-m8zu.onrender.com');
 
   Future<void> init() async {
-    final prefs = await SharedPreferences.getInstance();
-    baseUrl = prefs.getString('serverUrl') ?? defaultBaseUrl;
+    baseUrl = defaultBaseUrl;
     _token = await _secure.read(key: 'token');
     if (_token != null) {
       try {
@@ -36,12 +36,6 @@ class Api {
         await logout();
       }
     }
-  }
-
-  Future<void> setBaseUrl(String url) async {
-    baseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('serverUrl', baseUrl);
   }
 
   Map<String, String> get _headers => {
@@ -88,16 +82,6 @@ class Api {
   Future<dynamic> delete(String path) async {
     final r = await http.delete(Uri.parse('$baseUrl$path'), headers: _headers);
     return _decode(r);
-  }
-
-  /// Le serveur répond-il ? (indicateur sur l'écran de connexion)
-  Future<bool> ping() async {
-    try {
-      final r = await http.get(Uri.parse('$baseUrl/health')).timeout(const Duration(seconds: 4));
-      return r.statusCode == 200;
-    } catch (_) {
-      return false;
-    }
   }
 
   /// Télécharge un fichier binaire (ex. le PDF d'un diplôme).
