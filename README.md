@@ -21,7 +21,7 @@ par défaut : il suffit d'installer l'app (iPhone ou APK Android) et de se conne
 [compte de démonstration](#comptes-de-démonstration). Détails dans [Version en ligne](#version-en-ligne).
 
 **Vidéos de démonstration :**
-- [Démo de l'application sur iPhone](https://drive.google.com/file/d/17vwo9c-gZG6OUfLftaegvLgwhhnau0t0/view?usp=sharing)
+- [Démo complète de l'application sur iPhone](https://drive.google.com/file/d/1cyggdWdzA7C0JvlpEo1Kw6oVI4h_-l0W/view?usp=sharing) (6 min) : création d'une université et d'un étudiant, identifiants et codes reçus par e-mail, émission, partage avec moyenne cachée, vérification, PDF falsifié détecté, recherche IA, révocation et journal
 - [Transactions du contrat sur Polygonscan](https://drive.google.com/file/d/1eyLOZuRS80dZLOftonbPIbI3-2-VEgRU/view?usp=sharing)
 
 ---
