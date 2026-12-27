@@ -224,7 +224,11 @@ class Web3Chain:
         if bal >= need:
             return
         self._log(f"solde de {address} faible ({self.w3.from_wei(bal, 'ether'):.4f} POL) : recharge de {config.UNIVERSITY_FUNDING} POL")
-        self.fund(address, config.UNIVERSITY_FUNDING, wait=True)
+        try:
+            self.fund(address, config.UNIVERSITY_FUNDING, wait=True)
+        except Exception as e:  # ministère à sec : on tente quand même la transaction avec le solde restant
+            self._log(f"recharge impossible ({e.__class__.__name__}) : le ministère manque de POL de test")
+            return
         auth = self._retry(lambda: self.w3.eth.get_balance(self.authority.address), what="solde ministère")
         self._log(f"solde du ministère après recharge : {self.w3.from_wei(auth, 'ether'):.4f} POL")
 

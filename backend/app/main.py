@@ -208,6 +208,16 @@ def log_verification(session, diploma: Diploma, verdict: str, method: str, viewe
     session.commit()
 
 
+NO_FUNDS = ("Le portefeuille de votre établissement n'a plus assez de POL de test pour payer les frais "
+            "de la blockchain. Demandez au Ministère de lui en envoyer (faucet Amoy), puis réessayez.")
+
+
+def _chain_error(e: Exception) -> HTTPException:
+    if "insufficient funds" in str(e).lower():
+        return HTTPException(402, NO_FUNDS)
+    return HTTPException(503, "Registre sécurisé momentanément indisponible, réessayez dans un instant.")
+
+
 def issue_diploma(session: Session, university: User, student: User, data: dict[str, Any]) -> Diploma:
     fields = {k: data[k] for k in FIELD_KEYS if data.get(k) not in (None, "", [])}
     fields["student_name"] = student.full_name
@@ -336,6 +346,10 @@ def create_diploma(body: DiplomaIn, uni: User = Depends(require_role("university
         d = issue_diploma(session, uni, student, body.model_dump())
     except PermissionError as e:
         raise HTTPException(403, str(e))
+    except (ValueError, HTTPException):
+        raise
+    except Exception as e:
+        raise _chain_error(e)
     return diploma_out(d)
 
 
@@ -365,7 +379,10 @@ def revoke(diploma_id: int, body: RevokeIn, uni: User = Depends(require_role("un
         raise HTTPException(404, "Diplôme introuvable")
     if d.revoked:
         raise HTTPException(409, "Déjà révoqué")
-    tx = get_chain().revoke(bytes.fromhex(d.root[2:]), body.reason, uni.chain_address or None, issuer_key(uni))
+    try:
+        tx = get_chain().revoke(bytes.fromhex(d.root[2:]), body.reason, uni.chain_address or None, issuer_key(uni))
+    except Exception as e:
+        raise _chain_error(e)
     d.revoked, d.revoke_reason = True, body.reason
     session.add(d)
     session.commit()

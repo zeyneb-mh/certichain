@@ -83,7 +83,17 @@ def create_university(session: Session, name: str, email: str, password: str | N
         try:
             txs["funding"] = chain.fund(address, config.UNIVERSITY_FUNDING, wait=wait)
         except Exception as e:  # solde du ministère insuffisant, réseau…
-            txs["funding_error"] = f"Financement impossible ({e.__class__.__name__}) : envoyez des POL de test à {address}"
+            if "insufficient funds" in str(e).lower():
+                txs["funding_error"] = (
+                    "Université accréditée, mais le portefeuille du Ministère n'a plus assez de POL de test "
+                    "pour lui payer ses frais de transaction. Elle pourra se connecter et ajouter des étudiants, "
+                    f"mais pas encore émettre de diplôme : envoyez-lui des POL de test (faucet Amoy) à l'adresse {address}."
+                )
+            else:
+                txs["funding_error"] = (
+                    "Université accréditée, mais l'envoi de ses frais de transaction a échoué "
+                    f"(réseau Polygon indisponible ?). Envoyez-lui des POL de test à l'adresse {address}."
+                )
     uni = User(
         email=email,
         full_name=f"Service de scolarité – {name}",
